@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hub</title>
+<style>
+  :root {
+    --wall-1: #1d2b53;
+    --wall-2: #5b3a8c;
+    --wall-3: #d1658a;
+    --text: #fff;
+    --glass: rgba(255,255,255,.16);
+    --glass-border: rgba(255,255,255,.22);
+    --bar-h: 28px;
+    --icon-size: 64px;
+    --radius: 22%;
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  @media (prefers-color-scheme: light) {
+    :root { --wall-1: #7fb2e5; --wall-2: #b9a6e8; --wall-3: #f6c3b7; --text: #14213d; --glass: rgba(255,255,255,.45); --glass-border: rgba(255,255,255,.7); }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    color: var(--text);
+    background: linear-gradient(160deg, var(--wall-1), var(--wall-2) 55%, var(--wall-3)) fixed;
+    min-height: 100%;
+  }
+
+  /* Barra superior */
+  .statusbar {
+    position: fixed; inset: 0 0 auto 0; z-index: 10;
+    height: calc(var(--bar-h) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) 16px 0;
+    display: flex; align-items: center; justify-content: flex-end;
+    font-size: .8125rem; font-weight: 600; font-variant-numeric: tabular-nums;
+    background: rgba(0,0,0,.12);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* Contenido */
+  main {
+    max-width: 760px; margin: 0 auto;
+    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 28px) 20px calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .search {
+    display: flex; align-items: center; gap: 10px;
+    max-width: 420px; margin: 0 auto 36px;
+    padding: 0 16px; height: 44px;
+    background: var(--glass); border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  }
+  .search:focus-within { outline: 2px solid var(--text); outline-offset: 2px; }
+  .search svg { flex: none; width: 18px; height: 18px; opacity: .8; }
+  .search input {
+    flex: 1; min-width: 0; height: 100%;
+    background: none; border: 0; outline: 0;
+    font: inherit; font-size: 1rem; color: inherit;
+  }
+  .search input::placeholder { color: inherit; opacity: .7; }
+
+  /* Rejilla de apps */
+  .grid {
+    list-style: none; padding: 0;
+    display: grid; gap: 28px 12px;
+    grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  }
+  .app {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: inherit; text-decoration: none; border-radius: 16px; padding: 4px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  .app__icon {
+    width: var(--icon-size); height: var(--icon-size);
+    border-radius: var(--radius);
+    display: grid; place-items: center;
+    font-size: calc(var(--icon-size) * .5); line-height: 1;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.3);
+    transition: transform .15s ease;
+  }
+  .app__icon svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .app:hover .app__icon { transform: scale(1.06); }
+  .app:active .app__icon { transform: scale(.93); }
+  .app__name {
+    font-size: .8125rem; font-weight: 500; text-align: center;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0,0,0,.25);
+  }
+  @media (prefers-color-scheme: light) { .app__name { text-shadow: none; } }
+
+  .empty { text-align: center; opacity: .85; margin-top: 40px; }
+  [hidden] { display: none !important; }
+
+  @media (prefers-reduced-motion: reduce) { .app__icon { transition: none; } }
+</style>
+</head>
+<body>
+
+<div class="statusbar" role="status"><time id="clock" aria-label="Hora actual"></time></div>
+
+<main>
+  <label class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Buscar aplicación" autocomplete="off" aria-label="Buscar aplicación">
+  </label>
+
+  <ul class="grid" id="grid"></ul>
+  <p class="empty" id="empty" hidden>No hay aplicaciones con ese nombre.</p>
+
+  <!-- Aquí podrás montar widgets en el futuro -->
+</main>
+
+<!-- ============================================================
+     CONFIGURACIÓN DE APLICACIONES
+     Para añadir una app, copia un bloque y cambia sus campos:
+       id     → identificador único
+       name   → nombre que se muestra bajo el icono
+       href   → ruta o URL de la aplicación
+       icon   → emoji, texto corto o un <svg> (24x24, trazo con currentColor)
+       color  → fondo del icono (cualquier valor CSS: color o gradiente)
+     Cuando crezca, mueve este bloque a un archivo apps.js
+     y cárgalo con <script src="apps.js"></script>.
+     ============================================================ -->
+<script>
+const APPS = [
+  { id: "notas",       name: "Notas",       href: "apps/notas/",       icon: "📝", color: "linear-gradient(145deg,#f7c948,#e8a317)" },
+  { id: "calendario",  name: "Calendario",  href: "apps/calendario/",  icon: "📅", color: "linear-gradient(145deg,#ff6b6b,#d63c5a)" },
+  { id: "tareas",      name: "Tareas",      href: "apps/tareas/",      icon: "✅", color: "linear-gradient(145deg,#4ecb8d,#1f9d63)" },
+  { id: "galeria",     name: "Galería",     href: "apps/galeria/",     icon: "🖼️", color: "linear-gradient(145deg,#6ab7ff,#3a6fd8)" },
+  { id: "calculadora", name: "Calculadora", href: "apps/calculadora/", icon: "🧮", color: "linear-gradient(145deg,#5a5f6b,#2c3038)" },
+  { id: "ajustes",     name: "Ajustes",     href: "apps/ajustes/",     icon: "⚙️", color: "linear-gradient(145deg,#a3a8b5,#6b7080)" },
+];
+</script>
+
+<!-- ============================================================
+     LÓGICA DEL HUB (no necesitas tocarla para añadir apps)
+     ============================================================ -->
+<script>
+(() => {
+  const grid = document.getElementById("grid");
+  const input = document.getElementById("search");
+  const empty = document.getElementById("empty");
+  const clock = document.getElementById("clock");
+
+  // Normaliza texto: minúsculas y sin acentos
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  // Crea el elemento de una app
+  function createApp(app) {
+    const li = document.createElement("li");
+    li.dataset.name = norm(app.name);
+
+    const a = document.createElement("a");
+    a.className = "app";
+    a.href = app.href;
+
+    const icon = document.createElement("span");
+    icon.className = "app__icon";
+    icon.style.background = app.color || "#555";
+    if (String(app.icon).trim().startsWith("<svg")) icon.innerHTML = app.icon;
+    else icon.textContent = app.icon || app.name.charAt(0);
+    icon.setAttribute("aria-hidden", "true");
+
+    const name = document.createElement("span");
+    name.className = "app__name";
+    name.textContent = app.name;
+
+    a.append(icon, name);
+    li.append(a);
+    return li;
+  }
+
+  APPS.forEach(app => grid.append(createApp(app)));
+  const items = [...grid.children];
+
+  // Búsqueda por nombre
+  function filter() {
+    const q = norm(input.value.trim());
+    let visible = 0;
+    items.forEach(li => {
+      const show = li.dataset.name.includes(q);
+      li.hidden = !show;
+      if (show) visible++;
+    });
+    empty.hidden = visible > 0;
+  }
+  input.addEventListener("input", filter);
+
+  // Enter abre la primera coincidencia; Escape limpia; "/" enfoca el buscador
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const first = items.find(li => !li.hidden);
+      if (first) first.querySelector("a").click();
+    } else if (e.key === "Escape") {
+      input.value = ""; filter();
+    }
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
+  });
+
+  // Reloj
+  const fmt = new Intl.DateTimeFormat("es-ES", { hour: "2-digit", minute: "2-digit" });
+  function tick() {
+    const now = new Date();
+    clock.textContent = fmt.format(now);
+    clock.dateTime = now.toISOString();
+    setTimeout(tick, (60 - now.getSeconds()) * 1000 - now.getMilliseconds());
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
