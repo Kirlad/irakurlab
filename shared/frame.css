@@ -43,7 +43,7 @@ body {
 .statusbar__home:hover { background: var(--glass); }
 .statusbar__home:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
 .statusbar__title { max-width: 50vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.statusbar__clock { justify-self: end; font-variant-numeric: tabular-nums; padding-right: 8px; }
+.statusbar__clock { grid-column: 3; justify-self: end; font-variant-numeric: tabular-nums; padding-right: 8px; }
 
 /* Zona de contenido de cada app */
 .app-content {
