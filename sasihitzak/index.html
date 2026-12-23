@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sasi-Hitzak</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<script src="../../shared/frame.js" defer data-title="🌀 Sasi-Hitzak" data-home="../../"></script>
+<style>
+  .app-content { max-width: 820px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
+  .top { justify-content: center; margin-bottom: 8px; }
+  .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--glass); }
+  button, select, textarea { font: inherit; color: inherit; }
+  button, select { min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); cursor: pointer; font-weight: 600; }
+  option { color: #14213d; }
+  .seg button { border: 0; background: none; min-height: 34px; }
+  .seg button[aria-pressed="true"], .primary { background: #fff; color: #1d2b53; }
+  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+  #subtitle { text-align: center; margin: 8px 0 18px; }
+  [data-icon]::before { content: attr(data-icon) " "; }
+  h2 { font-size: 1.05rem; margin-bottom: 12px; }
+  .word { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; min-height: 240px; padding: 28px 0; }
+  .tile { min-width: 2.1em; padding: .35em .4em; text-align: center; font-size: clamp(2.2rem, 9vw, 3.2rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; max-width: 100%;
+          background: #fff; color: #1d2b53; border-radius: 20px; box-shadow: 0 8px 0 #e8a317, 0 14px 24px rgba(0,0,0,.22); transition: all 0.3s ease;}
+  .tile:hover { transform: translateY(-3px) scale(1.15); box-shadow: 0 8px 0 #ff3c2e, 0 14px 24px rgba(0,0,0,.22); }
+  .panel + .panel { margin-top: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; margin: 8px 0 20px; }
+  .card { display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; background: #fff; color: #1d2b53; font-weight: 700; font-size: 1.1rem; }
+  .field { display: block; margin-top: 14px; font-weight: 600; }
+  textarea { width: 100%; min-height: 80px; margin: 6px 0 0; padding: 12px; border-radius: 12px; border: 1px solid var(--glass-border); background: var(--glass); resize: vertical; }
+  textarea::placeholder { color: inherit; opacity: .7; }
+  .freq { display: grid; grid-template-columns: 1fr 1.2fr 6.5em; gap: 12px; align-items: center; padding: 8px 0; font-weight: 600; }
+  .freq input { width: 100%; accent-color: #e8a317; }
+  .radio { display: flex; gap: 10px; align-items: center; min-height: 36px; }
+  .help { font-size: .9rem; margin: 10px 0; }
+  .license { display: block; width: fit-content; margin: 28px auto 0; color: inherit; text-align: center; font-size: .8125rem; }
+  .license img { display: block; height: 31px; margin: 0 auto 4px; }
+  .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
+  #gear { min-height: 0; width: 40px; height: var(--bar-h); padding: 0; border: 0; border-radius: 8px; background: none; font-size: 1rem; }
+  #modal { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
+  .window { width: 100%; max-width: 720px; display: flex; flex-direction: column; border-radius: 24px; border: 1px solid var(--glass-border); background: linear-gradient(160deg, var(--wall-1), var(--wall-2)); box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden; }
+  .window-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px; }
+  #close { flex: none; width: 40px; padding: 0; }
+  .window-body { overflow-y: auto; padding: 0 12px 12px; }
+  @media (max-width: 560px) { .freq { grid-template-columns: 1fr; gap: 4px; } }
+  @media print {
+    body { background: #fff; color: #000; }
+    .statusbar, .top, #subtitle, #printBtn, .license, .window-head { display: none !important; }
+    body.modal-open main { display: none; }
+    html, body { height: auto; }
+    #modal { position: static; display: block; padding: 0; background: none; }
+    .window { display: block; max-width: none; border: 0; box-shadow: none; background: none; overflow: visible; }
+    .window-body { overflow: visible; padding: 0; }
+    .app-content { padding: 0; max-width: none; }
+    .panel { background: none; border: 0; padding: 0; backdrop-filter: none; }
+    .grid { grid-template-columns: repeat(8, 1fr); }
+    .card { border: 2px solid #333; color: #000; break-inside: avoid; }
+    h3 { break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="app-content">
+  <p id="subtitle" data-text="app-subtitle"></p>
+
+  <section id="main">
+    <div class="row">
+      <label for="count" data-text="syllable-count-label"></label>
+      <select id="count"></select>
+      <button id="caseBtn"></button>
+      <button id="boxBtn"></button>
+    </div>
+    <div class="word" id="word" aria-live="polite"></div>
+    <div class="row"><button class="primary" id="generate" data-icon="✨" data-text="generate-word"></button></div>
+  </section>
+
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" hidden>
+  <div class="window">
+    <div class="window-head">
+      <nav class="seg" id="tabs">
+        <button data-tab="print" data-icon="🖨️" data-text="print-tab"></button>
+        <button data-tab="settings" data-icon="⚙️" data-text="settings-tab"></button>
+      </nav>
+      <button id="close">✕</button>
+    </div>
+    <div class="window-body">
+  <section id="print" class="panel">
+    <h2 data-text="print-title"></h2>
+    <div id="printGrid"></div>
+    <button class="primary" id="printBtn" data-icon="🖨️" data-text="print-button"></button>
+  </section>
+
+  <section id="settings" hidden>
+    <div class="panel" id="langs">
+      <h2 data-text="dictionary-language"></h2>
+      <div class="seg">
+        <button data-lang="eu">🔴 Euskera</button>
+        <button data-lang="es">🟡 Castellano</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-text="dictionary-title"></h2>
+      <label class="radio"><input type="radio" name="dict" value="default"><span data-text="default-dict"></span></label>
+      <label class="radio"><input type="radio" name="dict" value="custom"><span data-text="custom-dict"></span></label>
+      <div id="editor" hidden>
+        <div id="areas"></div>
+        <p class="help" data-text="custom-help"></p>
+        <button class="primary" id="save" data-icon="💾" data-text="save-syllables"></button>
+        <p class="help" id="message" role="status"></p>
+      </div>
+    </div>
+    <div class="panel">
+      <h2 data-text="frequency-title"></h2>
+      <p class="help" data-text="frequency-help"></p>
+      <div id="sliders"></div>
+    </div>
+  </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+        // Sistema de localización
+        const translations = {
+            'eu': {
+                'app-title': '🌀 Sasi-Hitzak',
+                'app-subtitle': '',
+                'main-tab': 'Nagusia',
+                'print-tab': 'Inprimatu',
+                'settings-tab': 'Ezarpenak',
+                'syllable-count-label': 'Silaba kopurua:',
+                'syllables': 'silaba',
+                'generate-word': 'Hitza Sortu',
+                'main-instruction': 'Egin klik "Hitza Sortu" botoian silaba konbinazio berri bat sortzeko',
+                'print-title': '📋 Silaba Hiztegia',
+                'print-button': 'Silabak Inprimatu',
+                'settings-title': '⚙️ Konfigurazioa',
+                'dictionary-title': '📋 Silaba Hiztegia',
+                'dictionary-language': 'Hizkuntza',
+                'default-dict': 'Lehenetsitako hiztegia erabili',
+                'custom-dict': 'Norbere hiztegia erabili',
+                'custom-placeholder': 'Sartu silabak komaz bananduta. Adibidez: ma, me, mi, mo, mu',
+                'custom-help': '💡 Banandu silaba bakoitza koma batekin eta sailkatu lau multzotan. Multzo bakoitzaren maiztasuna Ezarpenetan aukeratzen da.',
+                'save-syllables': 'Silabak Gorde',
+                'save-success': 'Bikain! {{count}} silaba gorde dira.',
+                'save-error-empty': 'Mesedez, sartu silaba batzuk.',
+                'save-error-invalid': 'Ez da baliozko silabarik aurkitu.',
+                'group-label': 'Multzoa',
+                'frequency-title': '🎚️ Silaben maiztasuna',
+                'frequency-help': 'Aukeratu multzo bakoitzeko silabak zenbat aldiz agertuko diren.',
+                'freq-0': 'Inoiz ez',
+                'freq-1': 'Gutxi',
+                'freq-2': 'Normala',
+                'freq-3': 'Asko',
+                'freq-4': 'Oso maiz',
+                'single-box-on': 'Silaba guztiak kaxa bakarrean',
+                'single-box-off': 'Silaba bakoitza bere kaxan'
+            },
+            'es': {
+                'app-title': '🌀 Pseudo Palabras',
+                'app-subtitle': '',
+                'main-tab': 'Principal',
+                'print-tab': 'Imprimir',
+                'settings-tab': 'Ajustes',
+                'syllable-count-label': 'Número de sílabas:',
+                'syllables': 'sílabas',
+                'generate-word': 'Generar Palabra',
+                'main-instruction': 'Haz clic en "Generar Palabra" para crear una nueva combinación de sílabas',
+                'print-title': '📋 Diccionario de Sílabas',
+                'print-button': 'Imprimir Sílabas',
+                'settings-title': '⚙️ Configuración',
+                'dictionary-title': '📋 Diccionario de Sílabas',
+                'dictionary-language': 'Idioma',
+                'default-dict': 'Usar diccionario por defecto',
+                'custom-dict': 'Usar diccionario personalizado',
+                'custom-placeholder': 'Introduce las sílabas separadas por comas. Por ejemplo: ma, me, mi, mo, mu',
+                'custom-help': '💡 Separa cada sílaba con una coma y repártelas en los cuatro grupos. La frecuencia de cada grupo se elige más abajo.',
+                'save-syllables': 'Guardar Sílabas',
+                'save-success': '¡Perfecto! Se guardaron {{count}} sílabas.',
+                'save-error-empty': 'Por favor, introduce algunas sílabas.',
+                'save-error-invalid': 'No se encontraron sílabas válidas.',
+                'group-label': 'Grupo',
+                'frequency-title': '🎚️ Frecuencia de las sílabas',
+                'frequency-help': 'Elige con qué frecuencia aparecen las sílabas de cada grupo.',
+                'freq-0': 'Nunca',
+                'freq-1': 'Poco',
+                'freq-2': 'Normal',
+                'freq-3': 'Mucho',
+                'freq-4': 'Muchísimo',
+                'single-box-on': 'Todas las sílabas en una sola caja',
+                'single-box-off': 'Cada sílaba en su caja'
+            }
+        };
+
+        // Diccionarios por defecto: cada idioma tiene 4 grupos de sílabas
+        const categoryNames = {
+            'eu': ['Bokalak', 'Kontsonante + bokala', 'Bokala + kontsonantea', 'Silaba trabatuak eta konplexuak'],
+            'es': ['Directas (consonante + vocal)', 'Sonidos especiales (ch, ll, ñ, rr)', 'Trabadas con L', 'Trabadas con R']
+        };
+
+        const defaultSyllables = {
+            'eu': [
+                // 1. Bokalak: vocales simples y vocal + vocal
+                [
+                    'a', 'e', 'i', 'o', 'u',
+                    'ia', 'ie', 'io', 'iu',
+                    'ai', 'ei', 'oi', 'ui',
+                    'au', 'eu', 'ou'
+                ],
+                // 2. Consonante + vocal
+                [
+                    'ba', 'be', 'bi', 'bo', 'bu',
+                    'da', 'de', 'di', 'do', 'du',
+                    'fa', 'fe', 'fi', 'fo', 'fu',
+                    'ga', 'ge', 'gi', 'go', 'gu',
+                    'ha', 'he', 'hi', 'ho', 'hu',
+                    'ja', 'je', 'ji', 'jo', 'ju',
+                    'ka', 'ke', 'ki', 'ko', 'ku',
+                    'la', 'le', 'li', 'lo', 'lu',
+                    'ma', 'me', 'mi', 'mo', 'mu',
+                    'na', 'ne', 'ni', 'no', 'nu',
+                    'pa', 'pe', 'pi', 'po', 'pu',
+                    'ra', 're', 'ri', 'ro', 'ru',
+                    'sa', 'se', 'si', 'so', 'su',
+                    'ta', 'te', 'ti', 'to', 'tu',
+                    'xa', 'xe', 'xi', 'xo', 'xu',
+                    'za', 'ze', 'zi', 'zo', 'zu'
+                ],
+                // 3. Vocal + consonante
+                [
+                    'al', 'el', 'il', 'ol', 'ul',
+                    'an', 'en', 'in', 'on', 'un',
+                    'ar', 'er', 'ir', 'or', 'ur',
+                    'as', 'es', 'is', 'os', 'us'
+                ],
+                // 4. Sílabas trabadas y complejas del euskera
+                [
+                    'bla', 'ble', 'bli', 'blo', 'blu',
+                    'bra', 'bre', 'bri', 'bro', 'bru',
+                    'dra', 'dre', 'dri', 'dro', 'dru',
+                    'fra', 'fre', 'fri', 'fro', 'fru',
+                    'gra', 'gre', 'gri', 'gro', 'gru',
+                    'pla', 'ple', 'pli', 'plo', 'plu',
+                    'tra', 'tre', 'tri', 'tro', 'tru',
+                    'tsa', 'tse', 'tsi', 'tso', 'tsu',
+                    'txa', 'txe', 'txi', 'txo', 'txu',
+                    'tza', 'tze', 'tzi', 'tzo', 'tzu',
+                    'ats', 'ets', 'its', 'ots', 'uts',
+                    'atx', 'etx', 'itx', 'otx', 'utx',
+                    'atz', 'etz', 'itz', 'otz', 'utz'
+                ]
+            ],
+            'es': [
+                // 1. Directas (consonante + vocal)
+                [
+                    'ba', 'be', 'bi', 'bo', 'bu',
+                    'ca', 'que', 'qui', 'co', 'cu',
+                    'da', 'de', 'di', 'do', 'du',
+                    'fa', 'fe', 'fi', 'fo', 'fu',
+                    'ga', 'gue', 'gui', 'go', 'gu',
+                    'ja', 'je', 'ji', 'jo', 'ju',
+                    'la', 'le', 'li', 'lo', 'lu',
+                    'ma', 'me', 'mi', 'mo', 'mu',
+                    'na', 'ne', 'ni', 'no', 'nu',
+                    'pa', 'pe', 'pi', 'po', 'pu',
+                    'ra', 're', 'ri', 'ro', 'ru',
+                    'sa', 'se', 'si', 'so', 'su',
+                    'ta', 'te', 'ti', 'to', 'tu',
+                    'va', 've', 'vi', 'vo', 'vu',
+                    'ya', 'ye', 'yo', 'yu',
+                    'za', 'ce', 'ci', 'zo', 'zu'
+                ],
+                // 2. Sonidos especiales
+                [
+                    'cha', 'che', 'chi', 'cho', 'chu',
+                    'lla', 'lle', 'lli', 'llo', 'llu',
+                    'ña', 'ñe', 'ñi', 'ño', 'ñu',
+                    'rra', 'rre', 'rri', 'rro', 'rru'
+                ],
+                // 3. Trabadas con L
+                [
+                    'bla', 'ble', 'bli', 'blo', 'blu',
+                    'cla', 'cle', 'cli', 'clo', 'clu',
+                    'fla', 'fle', 'fli', 'flo', 'flu',
+                    'gla', 'gle', 'gli', 'glo', 'glu',
+                    'pla', 'ple', 'pli', 'plo', 'plu'
+                ],
+                // 4. Trabadas con R
+                [
+                    'bra', 'bre', 'bri', 'bro', 'bru',
+                    'cra', 'cre', 'cri', 'cro', 'cru',
+                    'dra', 'dre', 'dri', 'dro', 'dru',
+                    'fra', 'fre', 'fri', 'fro', 'fru',
+                    'gra', 'gre', 'gri', 'gro', 'gru',
+                    'pra', 'pre', 'pri', 'pro', 'pru',
+                    'tra', 'tre', 'tri', 'tro', 'tru'
+                ]
+            ]
+        };
+const KEY = 'sasihitzak';
+const $ = id => document.getElementById(id);
+const all = s => document.querySelectorAll(s);
+const state = { lang: 'eu', count: 3, upper: true, single: false, useCustom: false, custom: null, freq: [2, 2, 2, 2] };
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+
+const t = key => translations[state.lang][key];
+const isCustom = () => state.useCustom && !!state.custom;
+const groups = () => isCustom() ? state.custom : defaultSyllables[state.lang];
+const labels = () => isCustom() ? [1, 2, 3, 4].map(n => `${t('group-label')} ${n}`) : categoryNames[state.lang];
+let word = [];
+
+function el(tag, props = {}, ...children) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.append(...children);
+  return node;
+}
+
+function pick() {
+  const g = groups();
+  let weights = g.map((list, i) => list.length ? state.freq[i] : 0);
+  if (!weights.some(Boolean)) weights = g.map(list => list.length ? 1 : 0);
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  const i = weights.findIndex(w => (r -= w) < 0);
+  return g[i][Math.floor(Math.random() * g[i].length)];
+}
+
+function generate() {
+  word = Array.from({ length: state.count }, pick);
+  renderWord();
+}
+
+function renderWord() {
+  const parts = state.single ? [word.join('')] : word;
+  $('word').replaceChildren(...parts.map(text =>
+    el('div', { className: 'tile', textContent: state.upper ? text.toUpperCase() : text.toLowerCase() })));
+  $('caseBtn').textContent = state.upper ? 'AA' : 'aa';
+  $('boxBtn').textContent = state.single ? '▢' : '▢ ▢';
+  $('boxBtn').title = t(state.single ? 'single-box-on' : 'single-box-off');
+  $('boxBtn').setAttribute('aria-label', $('boxBtn').title);
+}
+
+function renderSliders() {
+  $('sliders').replaceChildren(...labels().map((label, i) => {
+    const out = el('span', { textContent: t('freq-' + state.freq[i]) });
+    const input = el('input', { type: 'range', min: 0, max: 4, step: 1, value: state.freq[i] });
+    input.oninput = () => { state.freq[i] = +input.value; out.textContent = t('freq-' + input.value); save(); };
+    return el('label', { className: 'freq' }, label, input, out);
+  }));
+}
+
+function renderPrint() {
+  $('printGrid').replaceChildren(...groups().flatMap((list, i) => list.length ? [
+    el('h3', { textContent: labels()[i] }),
+    el('div', { className: 'grid' }, ...list.map(s => el('div', { className: 'card', textContent: s })))
+  ] : []));
+}
+
+function render() {
+  document.documentElement.lang = state.lang;
+  all('[data-text]').forEach(n => n.textContent = t(n.dataset.text));
+  all('#langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === state.lang));
+  all('textarea').forEach(a => a.placeholder = t('custom-placeholder'));
+  all('.group-name').forEach((n, i) => n.textContent = `${t('group-label')} ${i + 1}`);
+  $('count').replaceChildren(...[1, 2, 3, 4, 5, 6].map(n =>
+    new Option(`${n} ${state.lang === 'es' && n === 1 ? 'sílaba' : t('syllables')}`, n, false, n === state.count)));
+  $('message').textContent = '';
+  gear.title = t('settings-tab');
+  gear.setAttribute('aria-label', gear.title);
+  $('close').setAttribute('aria-label', state.lang === 'es' ? 'Cerrar' : 'Itxi');
+  renderWord(); renderSliders(); renderPrint();
+}
+
+for (let i = 0; i < 4; i++) {
+  const area = el('textarea', { value: state.custom ? state.custom[i].join(', ') : '' });
+  $('areas').append(el('label', { className: 'field' }, el('span', { className: 'group-name' }), area));
+}
+all('input[name="dict"]').forEach(radio => {
+  radio.checked = radio.value === (state.useCustom ? 'custom' : 'default');
+  radio.onchange = () => {
+    state.useCustom = radio.value === 'custom';
+    $('editor').hidden = !state.useCustom;
+    save(); renderSliders(); renderPrint(); generate();
+  };
+});
+$('editor').hidden = !state.useCustom;
+
+$('save').onclick = () => {
+  const values = [...all('textarea')].map(a => a.value);
+  const custom = values.map(v => v.split(',').map(s => s.trim()).filter(Boolean));
+  const total = custom.flat().length;
+  if (!total) {
+    $('message').textContent = t(values.join('').trim() ? 'save-error-invalid' : 'save-error-empty');
+    return;
+  }
+  state.custom = custom;
+  save(); renderSliders(); renderPrint(); generate();
+  $('message').textContent = t('save-success').replace('{{count}}', total);
+};
+
+const gear = el('button', { id: 'gear', type: 'button', textContent: '⚙️' });
+function show(view) {
+  all('#tabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === view));
+  all('.window-body > section').forEach(s => s.hidden = s.id !== view);
+  document.querySelector('.window-body').scrollTop = 0;
+}
+function toggleModal(open) {
+  $('modal').hidden = !open;
+  document.querySelector('main').inert = open;
+  document.body.classList.toggle('modal-open', open);
+  (open ? $('close') : gear).focus();
+}
+gear.onclick = () => { show('settings'); toggleModal(true); };
+$('close').onclick = () => toggleModal(false);
+$('modal').onclick = e => { if (e.target === $('modal')) toggleModal(false); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) toggleModal(false); });
+all('#tabs button').forEach(button => button.onclick = () => show(button.dataset.tab));
+// La barra la crea frame.js (defer), así que el engranaje se añade después
+document.addEventListener('DOMContentLoaded', () => {
+  const clock = document.querySelector('.statusbar__clock');
+  const end = el('div', { className: 'bar-end' });
+  clock.before(end);
+  end.append(gear, clock);
+});
+all('#langs button').forEach(button => button.onclick = () => {
+  state.lang = button.dataset.lang;
+  save(); render();
+  if (!isCustom()) generate();
+});
+$('count').onchange = () => { state.count = +$('count').value; save(); generate(); };
+$('caseBtn').onclick = () => { state.upper = !state.upper; save(); renderWord(); };
+$('boxBtn').onclick = () => { state.single = !state.single; save(); renderWord(); };
+$('generate').onclick = generate;
+$('printBtn').onclick = () => window.print();
+
+// Función para animar las tarjetas al hacer hover
+document.addEventListener('mouseover', function(e) {
+    if (e.target.classList.contains('tile')) {
+        e.target.style.transform = 'translateY(-3px) scale(1.15) rotateZ(1deg)';
+    }
+});
+
+document.addEventListener('mouseout', function(e) {
+    if (e.target.classList.contains('tile')) {
+        e.target.style.transform = 'translateY(0) scale(1) rotateZ(0deg)';
+    }
+});
+
+render();
+generate();
+</script>
+</body>
+</html>
