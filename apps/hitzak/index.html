@@ -108,8 +108,8 @@
 
 <script>
 const KEY = 'hitzak';
-const PICTURES_DIR = '../../shared/pictures/330px/';
-const NOT_FOUND = PICTURES_DIR + 'notfound.png';
+const PICTURES_DIR = '../../shared/pictures/';
+const NOT_FOUND = PICTURES_DIR + 'notfound-330.jpeg';
 
 const DICT_URL = '../../shared/dictionaries/';
 let DICTIONARIES = [
@@ -142,7 +142,7 @@ let cardRevealed = false;
 const cache = {};
 
 function imageUrl(word) {
-  return PICTURES_DIR + encodeURIComponent(word) + '.png';
+  return PICTURES_DIR + encodeURIComponent(word) + '-330.jpeg';
 }
 
 function normalizeEntry(raw) {

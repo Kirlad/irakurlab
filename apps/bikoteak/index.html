@@ -40,6 +40,9 @@
   .help { text-align: center; font-size: .9rem; margin: 10px 0; }
   h2 { font-size: 1.05rem; margin-bottom: 12px; }
   .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
+  #wordReadTimer { position: fixed; top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); left: 0; width: 100%; height: 3px; z-index: 20; background: #e8a317; transform-origin: left center; transform: scaleX(0); pointer-events: none; }
+  #wordReadTimer.running { animation: word-read-countdown 6s linear forwards; }
+  @keyframes word-read-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   #gear { min-height: 0; width: 40px; height: var(--bar-h); padding: 0; border: 0; border-radius: 8px; background: none; font-size: 1rem; }
   #modal, #winModal { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; align-items: flex-start; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
   #winModal { align-items: center; z-index: 6; }
@@ -62,6 +65,7 @@
 </style>
 </head>
 <body>
+<div id="wordReadTimer" aria-hidden="true"></div>
 <main class="app-content">
   <div class="board" id="board" aria-live="polite"></div>
   <p class="help" id="status" role="status" hidden></p>
@@ -116,9 +120,9 @@
 
 <script>
 const KEY = 'bikoteak';
-const PICTURES_DIR = '../../shared/pictures/256px/';
-const NOT_FOUND = PICTURES_DIR + 'notfound.png';
-const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '.png';
+const PICTURES_DIR = '../../shared/pictures/';
+const NOT_FOUND = PICTURES_DIR + 'notfound-256.jpeg';
+const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-256.jpeg';
 const DICT_URL = '../../shared/dictionaries/';
 let DICTIONARIES = [
   { id: 'animaliak', name: 'Animalien hiztegia', description: 'Animalien irudiak eta hitzak.', url: DICT_URL+'animaliak.json' },
@@ -238,6 +242,16 @@ function chooseCard(card, entry) {
 
   locked = true;
   const [first, second] = selected;
+  const secondIsWord = second.entry.type === 'word';
+  const timer = $('wordReadTimer');
+  const delay = secondIsWord ? 6000 : 850;
+  if (secondIsWord) {
+    timer.classList.remove('running');
+    void timer.offsetWidth;
+    timer.classList.add('running');
+  } else {
+    timer.classList.remove('running');
+  }
   if (first.entry.word === second.entry.word && first.entry.type !== second.entry.type) {
     window.setTimeout(() => {
       first.card.classList.add('matched');
@@ -247,19 +261,22 @@ function chooseCard(card, entry) {
       first.card.disabled = true;
       second.card.disabled = true;
       matchedPairs++;
+      timer.classList.remove('running');
+      timer.style.transform = 'scaleX(0)';
       selected = [];
       locked = false;
       if (matchedPairs === getPairCount()) showWin();
-    }, 280);
+    }, secondIsWord ? delay : 280);
   } else {
     window.setTimeout(() => {
+      timer.classList.remove('running');
       first.card.classList.remove('flipped');
       second.card.classList.remove('flipped');
       first.card.setAttribute('aria-pressed', 'false');
       second.card.setAttribute('aria-pressed', 'false');
       selected = [];
       locked = false;
-    }, 850);
+    }, delay);
   }
 }
 

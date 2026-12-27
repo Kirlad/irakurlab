@@ -157,8 +157,8 @@
 
 <script>
 const KEY = 'behatzailea';
-const PICTURES_DIR = '../../shared/pictures/128px/';   // <hitza>.png
-const VIEWER_PICTURES_DIR = '../../shared/pictures/512px/';
+const PICTURES_DIR = '../../shared/pictures/';
+const VIEWER_PICTURES_DIR = '../../shared/pictures/';
 const PAGE_SIZE = 10;      // palabras por página
 const ALL_PAGES_MAX = 15;  // hasta este número de páginas se muestran todos los botones
 const AUTO_CHECK_MAX = 3000; // hasta este tamaño las imágenes se comprueban automáticamente
@@ -182,7 +182,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } c
 
 const collator = new Intl.Collator('es');   // 'es' coloca la ñ como letra propia después de la n
 const number = n => n.toLocaleString('eu');
-const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '.png';
+const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-128.jpeg';
 
 let entries = [];          // [{ word, n }] del diccionario en uso
 let inDict = new Set();    // palabras del diccionario en uso
@@ -598,7 +598,7 @@ document.addEventListener('keydown', e => {
 function openViewer(entry, from) {
   $('viewerTitle').textContent = entry.word;
   $('viewerImg').alt = entry.word;
-  $('viewerImg').src = VIEWER_PICTURES_DIR + encodeURIComponent(entry.word) + '.png';
+  $('viewerImg').src = VIEWER_PICTURES_DIR + encodeURIComponent(entry.word) + '-512.jpeg';
   $('viewerCaption').textContent = `${entry.n} silaba`;
   openOverlay('viewer', from);
 }

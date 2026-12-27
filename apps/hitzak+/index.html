@@ -88,11 +88,11 @@
 <script>
 const KEY = 'hitz-irudiak';
 
-// Todas las imágenes están en shared/pictures/330px/<hitza>.png
-// Si falta una imagen se muestra shared/pictures/330px/notfound.png
-const PICTURES_DIR = '../../shared/pictures/330px/';
-const NOT_FOUND = PICTURES_DIR + 'notfound.png';
-const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '.png';
+// Todas las imágenes están en shared/pictures/<hitza>-330.jpeg
+// Si falta una imagen se muestra shared/pictures/notfound-330.jpeg
+const PICTURES_DIR = '../../shared/pictures/';
+const NOT_FOUND = PICTURES_DIR + 'notfound-330.jpeg';
+const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-330.jpeg';
 const DECOYS = 2;          // imágenes que acompañan a la correcta
 const SIMILAR_POOL = 8;    // las acompañantes se eligen entre las N palabras más parecidas
 const MAX_CANDIDATES = 3000; // límite de palabras que se comparan por ronda
@@ -272,7 +272,7 @@ function renderPictures() {
     const img = new Image();
     img.alt = `Irudia ${i + 1}`;
     img.draggable = false;
-    // Si la imagen no existe, se muestra notfound.png
+    // Si la imagen no existe, se muestra notfound-330.jpeg
     img.onerror = () => { img.onerror = null; img.src = NOT_FOUND; };
     img.src = imageUrl(option.word);
 
