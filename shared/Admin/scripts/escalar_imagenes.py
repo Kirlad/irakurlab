@@ -1,62 +1,70 @@
 #!/usr/bin/env python3
-"""Completa las carpetas de imágenes más pequeñas a partir de la de 1000px.
+"""Completa las variantes de tamaño JPEG de las imágenes originales.
 
-Dentro de una carpeta base se esperan estas subcarpetas:
+Las imágenes originales están directamente en una carpeta base, por ejemplo:
 
-    1000px/   (origen)
-    512px/    330px/    256px/    128px/    (destinos)
+    pictures/bankua.jpeg
 
-Para cada destino se buscan las imágenes que están en 1000px pero faltan en ese destino
-(se comparan por nombre de archivo) y se crean sus copias escaladas a NxN píxeles.
-Nunca se modifica ni se sobrescribe nada de lo que ya existe.
+Para cada original crea, si faltan, estas variantes en la misma carpeta:
+
+    pictures/bankua-128.jpeg
+    pictures/bankua-256.jpeg
+    pictures/bankua-330.jpeg
+    pictures/bankua-512.jpeg
 
 Uso:
-    python3 escalar_imagenes.py                 # la carpeta base es la actual
-    python3 escalar_imagenes.py /ruta/a/base
-    python3 escalar_imagenes.py /ruta/a/base --simular   # solo muestra lo que haría
+    python3 escalar_imagenes.py /ruta/a/pictures
+    python3 escalar_imagenes.py /ruta/a/pictures --simular
 
-Requiere Pillow:  python3 -m pip install pillow
+Si no se indica una carpeta base, se usa la carpeta actual. En modo simulación
+no crea ni modifica archivos: solo muestra lo que haría.
 
-Si alguna imagen no es cuadrada, se ajusta dentro del cuadrado manteniendo la proporción y se
-rellena el resto (transparente en PNG/WebP, blanco en JPEG) para que el resultado sea siempre NxN.
+Requiere Pillow:
+    python3 -m pip install pillow
 """
 import argparse
+import re
 import sys
 from pathlib import Path
 
 try:
     from PIL import Image, ImageOps
 except ImportError:
-    sys.exit("Falta Pillow. Instálalo con:  python3 -m pip install pillow")
+    sys.exit("Falta Pillow. Instálalo con: python3 -m pip install pillow")
 
-ORIGEN = 1000
-DESTINOS = [512, 330, 256, 128]
-EXTENSIONES = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tif", ".tiff"}
-MUESTRA_MAX = 15   # nombres que se enseñan por carpeta en el resumen
+
+TAMANOS = (128, 256, 330, 512)
+EXTENSIONES_ORIGINALES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+SUFIJO_TAMANO = re.compile(r"-((?:128)|(?:256)|(?:330)|(?:512))(?:\.(?:jpe?g|png|webp|bmp|tiff?))$", re.IGNORECASE)
+MUESTRA_MAX = 15
 
 REMUESTREO = getattr(Image, "Resampling", Image).LANCZOS
 
 
-def nombre_carpeta(lado: int) -> str:
-    return f"{lado}px"
+def es_variante(ruta: Path) -> bool:
+    return bool(SUFIJO_TAMANO.search(ruta.name))
 
 
-def listar_imagenes(carpeta: Path) -> dict[str, Path]:
-    """Imágenes de una carpeta, indexadas por nombre en minúsculas (macOS no distingue mayúsculas)."""
-    imagenes = {}
+def listar_originales(carpeta: Path) -> dict[str, tuple[str, Path]]:
+    originales = {}
     for ruta in sorted(carpeta.iterdir()):
-        if ruta.is_file() and not ruta.name.startswith(".") and ruta.suffix.lower() in EXTENSIONES:
-            imagenes[ruta.name.lower()] = ruta
-    return imagenes
+        if (
+            ruta.is_file()
+            and not ruta.name.startswith(".")
+            and ruta.suffix.lower() in EXTENSIONES_ORIGINALES
+            and not es_variante(ruta)
+        ):
+            stem = ruta.stem
+            originales[stem.lower()] = (stem, ruta)
+    return originales
 
 
-def fondo_para(modo: str):
-    return {"RGBA": (0, 0, 0, 0), "LA": (0, 0), "RGB": (255, 255, 255), "L": 255}[modo]
+def ruta_variante(carpeta: Path, stem: str, tamaño: int) -> Path:
+    return carpeta / f"{stem}-{tamaño}.jpeg"
 
 
 def escalar(origen: Path, destino: Path, lado: int) -> bool:
-    """Guarda en 'destino' la imagen 'origen' a lado×lado. Devuelve True si hubo que rellenar (no era cuadrada)."""
-    es_jpeg = destino.suffix.lower() in {".jpg", ".jpeg"}
+    """Crea una variante cuadrada NxN. Devuelve True si rellenó la imagen."""
     with Image.open(origen) as original:
         imagen = ImageOps.exif_transpose(original)
         perfil_icc = original.info.get("icc_profile")
@@ -65,99 +73,99 @@ def escalar(origen: Path, destino: Path, lado: int) -> bool:
         if imagen.mode not in ("RGB", "RGBA", "L", "LA"):
             imagen = imagen.convert("RGBA" if tiene_alfa else "RGB")
 
-        if es_jpeg and imagen.mode in ("RGBA", "LA"):
-            # JPEG no admite transparencia: se aplana sobre blanco
+        if imagen.mode in ("RGBA", "LA"):
             base = Image.new("RGBA", imagen.size, (255, 255, 255, 255))
             base.alpha_composite(imagen.convert("RGBA"))
             imagen = base.convert("RGB")
-        elif es_jpeg and imagen.mode != "RGB":
+        elif imagen.mode != "RGB":
             imagen = imagen.convert("RGB")
 
         imagen = ImageOps.contain(imagen, (lado, lado), method=REMUESTREO)
-
         relleno = imagen.size != (lado, lado)
+
         if relleno:
-            lienzo = Image.new(imagen.mode, (lado, lado), fondo_para(imagen.mode))
+            lienzo = Image.new("RGB", (lado, lado), (255, 255, 255))
             lienzo.paste(imagen, ((lado - imagen.width) // 2, (lado - imagen.height) // 2))
             imagen = lienzo
 
-        opciones = {}
+        opciones = {"quality": 95, "optimize": True}
         if perfil_icc:
             opciones["icc_profile"] = perfil_icc
-        sufijo = destino.suffix.lower()
-        if sufijo == ".png":
-            opciones["optimize"] = True
-        elif sufijo in (".jpg", ".jpeg"):
-            opciones.update(quality=95, optimize=True)
-        elif sufijo == ".webp":
-            opciones["quality"] = 95
 
         try:
-            imagen.save(destino, **opciones)
+            imagen.save(destino, "JPEG", **opciones)
         except Exception:
-            destino.unlink(missing_ok=True)   # no dejar archivos a medias
+            destino.unlink(missing_ok=True)
             raise
+
     return relleno
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Crea las imágenes que faltan en las carpetas de menor tamaño.")
-    parser.add_argument("base", type=Path, nargs="?", default=Path("."), help="carpeta que contiene 1000px, 512px, etc. (por defecto, la actual)")
-    parser.add_argument("--simular", action="store_true", help="mostrar lo que se haría sin crear nada")
+    parser = argparse.ArgumentParser(
+        description="Crea variantes JPEG -128, -256, -330 y -512 a partir de imágenes originales."
+    )
+    parser.add_argument(
+        "base",
+        type=Path,
+        nargs="?",
+        default=Path("."),
+        help="carpeta que contiene las imágenes originales (por defecto, la actual)",
+    )
+    parser.add_argument(
+        "--simular",
+        action="store_true",
+        help="mostrar lo que se haría sin crear ni modificar nada",
+    )
     args = parser.parse_args()
 
     base = args.base.expanduser().resolve()
-    carpeta_origen = base / nombre_carpeta(ORIGEN)
-    if not carpeta_origen.is_dir():
-        sys.exit(f"No encuentro la carpeta de origen: {carpeta_origen}")
+    if not base.is_dir():
+        sys.exit(f"No encuentro la carpeta base: {base}")
 
-    origen = listar_imagenes(carpeta_origen)
-    print(f"Origen: {carpeta_origen}  ({len(origen)} imágenes)")
+    originales = listar_originales(base)
+    print(f"Base: {base}")
+    print(f"Imágenes originales sin coletilla: {len(originales)}")
     if args.simular:
-        print("MODO SIMULACIÓN: no se creará nada.\n")
+        print("MODO SIMULACIÓN: no se creará ni modificará nada.\n")
 
-    total_creadas = total_errores = 0
-    for lado in DESTINOS:
-        carpeta = base / nombre_carpeta(lado)
-        creada = False
-        if not carpeta.is_dir():
-            if not args.simular:
-                carpeta.mkdir(parents=True)
-            creada = True
-        existentes = listar_imagenes(carpeta) if carpeta.is_dir() else {}
-        faltan = [ruta for clave, ruta in origen.items() if clave not in existentes]
+    total_faltan = 0
+    total_creadas = 0
+    total_errores = 0
 
-        aviso = "  (carpeta nueva)" if creada else ""
-        print(f"\n{nombre_carpeta(lado)}{aviso}: {len(existentes)} existentes, faltan {len(faltan)}")
+    for stem_lower in sorted(originales):
+        stem, origen = originales[stem_lower]
+        faltan = []
+        for tamaño in TAMANOS:
+            destino = ruta_variante(base, stem, tamaño)
+            if not destino.is_file():
+                faltan.append((tamaño, destino))
 
-        hechas, fallos, rellenadas = [], [], 0
-        for ruta in faltan:
+        if not faltan:
+            continue
+
+        print(f"\n{stem}: faltan {len(faltan)} variantes")
+        for tamaño, destino in faltan:
+            print(f"  + {destino.name}")
             if args.simular:
-                hechas.append(ruta)
                 continue
             try:
-                if escalar(ruta, carpeta / ruta.name, lado):
-                    rellenadas += 1
-                hechas.append(ruta)
-            except Exception as e:
-                fallos.append((ruta, e))
-        for ruta in hechas[:MUESTRA_MAX]:
-            print(f"  + {ruta.name}")
-        if len(hechas) > MUESTRA_MAX:
-            print(f"  … y {len(hechas) - MUESTRA_MAX} más")
-        for ruta, error in fallos:
-            print(f"  ✗ {ruta.name}: {error}")
-        if rellenadas:
-            print(f"  (aviso: {rellenadas} no eran cuadradas y se han ajustado con relleno)")
-        creadas, errores = len(hechas), len(fallos)
-        verbo = "se crearían" if args.simular else "creadas"
-        print(f"  → {verbo}: {creadas}" + (f", con error: {errores}" if errores else ""))
-        total_creadas += creadas
-        total_errores += errores
+                escalar(origen, destino, tamaño)
+                total_creadas += 1
+            except Exception as error:
+                print(f"  ✗ {destino.name}: {error}")
+                total_errores += 1
+        total_faltan += len(faltan)
 
-    print(f"\nTotal: {total_creadas} imágenes" + (" por crear." if args.simular else " creadas.") +
-          (f" Errores: {total_errores}." if total_errores else ""))
+    if total_faltan == 0:
+        print("\nTodas las variantes existen.")
+    elif args.simular:
+        print(f"\nTotal: {total_faltan} variantes por crear.")
+    else:
+        print(f"\nTotal: {total_creadas} variantes creadas.")
+
     if total_errores:
+        print(f"Errores: {total_errores}")
         sys.exit(1)
 
 
