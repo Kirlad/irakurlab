@@ -1,0 +1,25 @@
+{
+  "dictionaries": [
+    {
+      "id": "animaliak",
+      "name": "Animaliak",
+      "description": "Animalien irudiak eta hitzak.",
+      "file": "animaliak.json",
+      "apps": ["hitzak", "hitzak+", "irudiak", "bikoteak", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+    },
+    {
+      "id": "hiria",
+      "name": "Hiria",
+      "description": "Hiriko irudiak eta hitzak.",
+      "file": "hiria.json",
+      "apps": ["hitzak", "hitzak+", "irudiak", "bikoteak", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+    },
+    {
+      "id": "euskalterm",
+      "name": "Euskalterm",
+      "description": "Euskarazko hiztegi osoa.",
+      "file": "euskalterm.json",
+      "apps": ["hitzak", "behatzailea"]
+    }
+  ]
+}
