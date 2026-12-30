@@ -1,7 +1,7 @@
 const catalogScriptUrl = document.currentScript
   ? new URL(document.currentScript.src, window.location.href)
   : new URL('/shared/catalog.js', window.location.href);
-const DICTIONARY_INDEX_URL = new URL('dictionaries/katalogoa.json', catalogScriptUrl).href;
+const DICTIONARY_INDEX_URL = new URL('katalogoa.json', catalogScriptUrl).href;
 const DICTIONARY_BASE_URL = new URL('dictionaries/', catalogScriptUrl).href;
 
 async function loadSupportedDictionaries(appId) {

@@ -82,7 +82,7 @@
      Para añadir una app:
        1. Crea apps/<id>/ con su index.html y su <id>.json
           (id, name, icon, color, description, edu)
-       2. Añade el id a "applications" en shared/dictionaries/katalogoa.json
+       2. Añade el id a "applications" en shared/katalogoa.json
           ("position" decide el orden)
      ============================================================ -->
 
@@ -107,7 +107,7 @@
 
   // Apps del catálogo, en orden; si el JSON de una falla, se omite solo esa
   async function loadApps() {
-    const catalog = await readJson("shared/dictionaries/katalogoa.json");
+    const catalog = await readJson("shared/katalogoa.json");
     // Admite "applications" o "apps", con objetos { id, position } o solo ids
     const list = catalog.applications || catalog.apps;
     if (!Array.isArray(list)) throw new Error('katalogoa.json no tiene el array "applications" ni "apps"');
