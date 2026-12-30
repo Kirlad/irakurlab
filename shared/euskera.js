@@ -126,3 +126,8 @@ function splitSyllables(word) {
 
   return parts.filter(Boolean);
 }
+
+// Sílabas de una entrada: las del diccionario si las trae; si no, se calculan
+function syllablesOf(entry) {
+  return entry.syllables && entry.syllables.length ? entry.syllables : splitSyllables(entry.word);
+}

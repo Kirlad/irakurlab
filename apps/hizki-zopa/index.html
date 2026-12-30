@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../../shared/frame.css">
 <script src="../../shared/frame.js" defer data-title="🔤 Hizki-zopa" data-home="../../"></script>
 <script src="../../shared/catalog.js?v=20261229T1200"></script>
+<link rel="stylesheet" href="../../shared/comun.css?v=20261230">
+<script src="../../shared/comun.js?v=20261230"></script>
 <style>
   .app-content { max-width: 980px; }
   .layout { display: grid; grid-template-columns: minmax(280px, 1fr) 210px; gap: clamp(12px, 3vw, 24px); align-items: start; }
@@ -20,20 +22,9 @@
   .word-card { min-height: 88px; display: grid; place-items: center; padding: 6px; border: 2px solid transparent; border-radius: 16px; background: rgba(255,255,255,.8); box-shadow: 0 4px 0 #e8a317, 0 8px 14px rgba(0,0,0,.12); }
   .word-card img { width: 55px; height: 55px; object-fit: contain; }
   .word-card.found { filter: grayscale(1); opacity: .62; transform: scale(.88); }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
-  button, select { font: inherit; color: inherit; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); cursor: pointer; font-weight: 600; }
-  button:disabled { opacity: .55; cursor: default; }
-  option { color: #14213d; }
-  .primary { background: #fff; color: #1d2b53; }
-  .help { text-align: center; font-size: .9rem; margin: 10px 0; }
-  h2 { font-size: 1.05rem; margin-bottom: 12px; }
-  .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
-  #gear { min-height: 0; width: 40px; height: var(--bar-h); padding: 0; border: 0; border-radius: 8px; background: none; font-size: 1rem; }
   #modal, #winModal, #viewer { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; align-items: flex-start; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
   #winModal { align-items: center; z-index: 6; }
-  .window { width: 100%; max-width: 720px; max-height: 100%; display: flex; flex-direction: column; align-self: flex-start; border-radius: 24px; border: 1px solid var(--glass-border); background: linear-gradient(160deg, var(--wall-1), var(--wall-2)); box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden; }
   #winModal .window { max-width: 420px; align-self: center; }
-  .window-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; }
   .window-head h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #close, #viewerClose { flex: none; width: 40px; padding: 0; }
   #viewer .window { max-width: 560px; align-self: center; }
@@ -41,15 +32,10 @@
   .viewer-box img { display: block; max-width: 100%; max-height: min(62vh, 480px); object-fit: contain; }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 4px; font-weight: 600; }
   .toggle { min-width: 82px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #1d2b53; }
-  .window-body { overflow-y: auto; padding: 0 12px 12px; }
   .win-body { padding: 24px 20px 20px; text-align: center; }
   .win-body .celebration { font-size: 3rem; margin-bottom: 8px; }
   .win-body h2 { font-size: 1.5rem; }
   .win-body p { margin: 8px 0 18px; }
-  .radio { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
-  .radio input { margin-top: 5px; accent-color: #e8a317; }
-  .radio strong { display: block; }
-  .radio small { display: block; opacity: .85; margin-top: 2px; }
   @media (max-width: 700px) {
     .layout { grid-template-columns: 1fr; }
     .words { grid-template-columns: repeat(5, 1fr); }
@@ -147,9 +133,8 @@
 
 <script>
 const KEY = 'hizki-zopa';
-const PICTURES_DIR = '../../shared/pictures/';
 const NOT_FOUND = PICTURES_DIR + 'notfound-128.jpeg';
-const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-128.jpeg';
+const imageUrl = word => pictureUrl(word, 128);
 const SIZES = [6, 7, 8, 9, 10];   // casillas por lado
 const MIN_WORDS = 3;              // el máximo de palabras es igual al lado
 // Sentidos permitidos [fila, columna]: →, ↓, ↘ y ↗
@@ -165,10 +150,8 @@ const GROUPS = {
 const DIRECTIONS = Object.fromEntries(Object.entries(GROUPS).map(([level, groups]) => [level, groups.flat()]));
 let DICTIONARIES = [];     // se rellena desde katalogoa.json
 
-const $ = id => document.getElementById(id);
 const state = { dict: '', upper: true, difficulty: 'medium', showWord: true, size: 10, count: 10 };
-try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const save = loadState(KEY, state);
 if (!['easy', 'medium', 'hard'].includes(state.difficulty)) state.difficulty = 'medium';
 if (!SIZES.includes(state.size)) state.size = 10;
 const clampCount = () => {
@@ -185,20 +168,7 @@ let selected = [];
 let grid = [];
 const cache = {};
 
-function setStatus(text) {
-  for (const id of ['status', 'dictStatus']) {
-    $(id).textContent = text || '';
-    $(id).hidden = !text;
-  }
-}
 
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
 
 function flattenDictionary(source) {
   const out = [];
@@ -348,12 +318,12 @@ let opener = null;
 
 function openViewer(word, from) {
   opener = from;
-  const title = state.showWord ? (state.upper ? word.toUpperCase() : word) : ''; //Irudiaren izena
+  const title = state.showWord ? (caseText(word, state.upper)) : ''; //Irudiaren izena
   $('viewerTitle').textContent = title;
   const img = $('viewerImg');
   img.alt = title;
   img.onerror = () => { img.onerror = null; img.src = PICTURES_DIR + 'notfound-330.jpeg'; };
-  img.src = PICTURES_DIR + encodeURIComponent(word) + '-512.jpeg';
+  img.src = pictureUrl(word, 512);
   $('viewer').hidden = false;
   document.querySelector('main').inert = true;
   $('viewerClose').focus();
@@ -386,8 +356,8 @@ function renderBoard() {
       cell.type = 'button';
       cell.id = `cell-${index}`;
       cell.className = 'letter';
-      cell.textContent = state.upper ? letter.toUpperCase() : letter;
-      cell.setAttribute('aria-label', `${state.upper ? letter.toUpperCase() : letter}: ${r + 1}. errenkada, ${c + 1}. zutabea`);
+      cell.textContent = caseText(letter, state.upper);
+      cell.setAttribute('aria-label', `${caseText(letter, state.upper)}: ${r + 1}. errenkada, ${c + 1}. zutabea`);
       cell.onclick = () => clickLetter(index, cell);
       cells.push(cell);
     }
@@ -422,14 +392,6 @@ function generate() {
   renderBoard();
 }
 
-async function loadDictionary(entry) {
-  if (!cache[entry.url]) {
-    const response = await fetch(entry.url);
-    if (!response.ok) throw new Error(response.status);
-    cache[entry.url] = await response.json();
-  }
-  return cache[entry.url];
-}
 
 async function useDictionary(id) {
   const entry = DICTIONARIES.find(d => d.id === id);
@@ -447,16 +409,7 @@ async function useDictionary(id) {
   generate();
 }
 
-function markDictionary(id) {
-  $('dictSelect').value = id;
-}
 
-function buildDictionaryList() {
-  $('dictSelect').replaceChildren(...DICTIONARIES.map(d =>
-    new Option(d.name, d.id, false, d.id === state.dict)
-  ));
-  $('dictSelect').onchange = () => useDictionary($('dictSelect').value);
-}
 
 function buildDifficultyOption() {
   const select = $('difficulty');
@@ -489,23 +442,8 @@ function buildSizeOptions() {
   };
 }
 
-function showWin() {
-  $('winModal').hidden = false;
-  document.querySelector('main').inert = true;
-  $('replay').focus();
-}
 
-function toggleModal(open) {
-  $('modal').hidden = !open;
-  document.querySelector('main').inert = open;
-  (open ? $('close') : gear).focus();
-}
 
-const gear = Object.assign(document.createElement('button'), { id: 'gear', type: 'button', textContent: '⚙️', title: 'Ezarpenak' });
-gear.setAttribute('aria-label', 'Ezarpenak');
-gear.onclick = () => toggleModal(true);
-$('close').onclick = () => toggleModal(false);
-$('modal').onclick = e => { if (e.target === $('modal')) toggleModal(false); };
 $('replay').onclick = generate;
 $('viewerClose').onclick = closeViewer;
 $('viewer').onclick = e => { if (e.target === $('viewer')) closeViewer(); };
@@ -513,14 +451,6 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('viewer
 $('wordToggle').onclick = () => { state.showWord = !state.showWord; save(); renderWordToggle(); };
 renderWordToggle();
 $('generate').onclick = generate;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) toggleModal(false); });
-document.addEventListener('DOMContentLoaded', () => {
-  const clock = document.querySelector('.statusbar__clock');
-  const end = document.createElement('div');
-  end.className = 'bar-end';
-  clock.before(end);
-  end.append(gear, clock);
-});
 
 async function initDictionary() {
   DICTIONARIES = await loadSupportedDictionaries('hizki-zopa');

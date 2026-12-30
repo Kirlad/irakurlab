@@ -7,9 +7,10 @@
 <link rel="stylesheet" href="../../shared/frame.css">
 <script src="../../shared/frame.js" defer data-title="🧠 Oroimena" data-home="../../"></script>
 <script src="../../shared/catalog.js?v=20261229T1200"></script>
-<script src="../../shared/euskera.js"></script>
+<script src="../../shared/euskera.js?v=20261230"></script>
+<link rel="stylesheet" href="../../shared/comun.css?v=20261230">
+<script src="../../shared/comun.js?v=20261230"></script>
 <style>
-  .app-content { max-width: 820px; }
   .board { width: 100%; display: grid; grid-template-columns: repeat(var(--grid-size, 5), 1fr); gap: clamp(5px, 1.5vw, 12px); margin: 6px auto 20px; }
   .card { aspect-ratio: 1; min-width: 0; min-height: 0; position: relative; border: 0; border-radius: clamp(8px, 2vw, 18px); background: transparent; padding: 0; perspective: 700px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
   .card-inner { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; transition: transform .35s ease, filter .35s ease, opacity .35s ease, scale .35s ease; }
@@ -27,40 +28,20 @@
   .card.matched .card-back { display: none; }
   .card.matched .card-front { transform: none; box-shadow: 0 3px 0 #aaa, 0 5px 10px rgba(0,0,0,.12); }
   .card:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
-  button, select { font: inherit; color: inherit; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); cursor: pointer; font-weight: 600; }
-  button:disabled { opacity: .55; cursor: default; }
   select { font: inherit; color: inherit; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); cursor: pointer; font-weight: 600; }
   select option { color: #14213d; }
   .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
   .toggle { min-width: 82px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #1d2b53; }
-  option { color: #14213d; }
-  .primary { background: #fff; color: #1d2b53; }
-  :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-  .help { text-align: center; font-size: .9rem; margin: 10px 0; }
-  h2 { font-size: 1.05rem; margin-bottom: 12px; }
-  .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
   #wordReadTimer { position: fixed; top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); left: 0; width: 100%; height: 3px; z-index: 20; background: #e8a317; transform-origin: left center; transform: scaleX(0); pointer-events: none; }
   #wordReadTimer.running { animation: word-read-countdown 6s linear forwards; }
   @keyframes word-read-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-  #gear { min-height: 0; width: 40px; height: var(--bar-h); padding: 0; border: 0; border-radius: 8px; background: none; font-size: 1rem; }
   #modal, #winModal { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; align-items: flex-start; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
   #winModal { align-items: center; z-index: 6; }
-  .window { width: 100%; max-width: 720px; max-height: 100%; display: flex; flex-direction: column; align-self: flex-start; border-radius: 24px; border: 1px solid var(--glass-border); background: linear-gradient(160deg, var(--wall-1), var(--wall-2)); box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden; }
   #winModal .window { max-width: 420px; align-self: center; }
-  .window-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 12px 12px 20px; }
-  .window-head h2 { margin: 0; }
-  #close { flex: none; width: 40px; padding: 0; }
-  .window-body { overflow-y: auto; padding: 0 12px 12px; }
   .win-body { padding: 24px 20px 20px; text-align: center; }
   .win-body .celebration { font-size: 3rem; margin-bottom: 8px; }
   .win-body h2 { font-size: 1.5rem; }
   .win-body p { margin: 8px 0 18px; }
-  .radio { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
-  .radio input { margin-top: 5px; accent-color: #e8a317; }
-  .radio strong { display: block; }
-  .radio small { display: block; opacity: .85; margin-top: 2px; }
-  .window .help { text-align: left; }
   @media (prefers-reduced-motion: reduce) { .card-inner { transition: none; } }
 </style>
 </head>
@@ -120,15 +101,12 @@
 
 <script>
 const KEY = 'bikoteak';
-const PICTURES_DIR = '../../shared/pictures/';
 const NOT_FOUND = PICTURES_DIR + 'notfound-256.jpeg';
-const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-256.jpeg';
+const imageUrl = word => pictureUrl(word, 256);
 let DICTIONARIES = [];     // se rellena desde katalogoa.json
 
-const $ = id => document.getElementById(id);
 const state = { dict: '', upper: true, gridSize: 5, maxSyllables: 4 };
-try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const save = loadState(KEY, state);
 if (![3, 4, 5].includes(state.gridSize)) state.gridSize = 5;
 if (typeof state.upper !== 'boolean') state.upper = true;
 if (!Number.isInteger(state.maxSyllables) || state.maxSyllables < 1) state.maxSyllables = 4;
@@ -141,44 +119,13 @@ let locked = false;
 let blankCard = null;
 const cache = {};
 
-function shuffle(list) {
-  for (let i = list.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [list[i], list[j]] = [list[j], list[i]];
-  }
-  return list;
-}
 
-function normalizeWord(raw) {
-  if (typeof raw === 'string') return raw;
-  if (Array.isArray(raw) && raw.length) return String(raw[0]);
-  if (raw && typeof raw === 'object') return String(raw.word || '');
-  return '';
-}
 
-function flattenDictionary(source) {
-  const words = [];
-  if (!source || typeof source !== 'object') return words;
-  Object.values(source).forEach(group => {
-    if (!Array.isArray(group)) return;
-    group.forEach(raw => {
-      const word = normalizeWord(raw).trim();
-      if (word) words.push(word);
-    });
-  });
-  return [...new Set(words)];
-}
 
 function getPairCount() {
   return Math.floor((state.gridSize * state.gridSize) / 2);
 }
 
-function setStatus(text) {
-  for (const id of ['status', 'dictStatus']) {
-    $(id).textContent = text || '';
-    $(id).hidden = !text;
-  }
-}
 
 function makeCard(entry) {
   const card = document.createElement('button');
@@ -304,14 +251,6 @@ function startGame() {
   $('board').replaceChildren(...deck.map(entry => makeCard(entry)));
 }
 
-async function loadDictionary(entry) {
-  if (!cache[entry.url]) {
-    const response = await fetch(entry.url);
-    if (!response.ok) throw new Error(response.status);
-    cache[entry.url] = await response.json();
-  }
-  return cache[entry.url];
-}
 
 async function useDictionary(id) {
   const entry = DICTIONARIES.find(d => d.id === id);
@@ -329,20 +268,11 @@ async function useDictionary(id) {
   startGame();
 }
 
-function markDictionary(id) {
-  $('dictSelect').value = id;
-}
 
-function buildDictionaryList() {
-  $('dictSelect').replaceChildren(...DICTIONARIES.map(d =>
-    new Option(d.name, d.id, false, d.id === state.dict)
-  ));
-  $('dictSelect').onchange = () => useDictionary($('dictSelect').value);
-}
 
 function buildChoiceOptions() {
   const renderCase = () => {
-    $('caseToggle').textContent = state.upper ? 'AA' : 'aa';
+    paintCase(state.upper, 'caseToggle');
     $('caseToggle').setAttribute('aria-pressed', String(state.upper));
     $('caseToggle').setAttribute('aria-label', state.upper ? 'Maiuskulak' : 'Minuskulak');
     $('caseLabel').textContent = state.upper ? 'Larriak' : 'Xeheak';
@@ -382,32 +312,9 @@ function buildSyllableLimit() {
   };
 }
 
-function showWin() {
-  $('winModal').hidden = false;
-  document.querySelector('main').inert = true;
-  $('replay').focus();
-}
 
-function toggleModal(open) {
-  $('modal').hidden = !open;
-  document.querySelector('main').inert = open;
-  (open ? $('close') : gear).focus();
-}
 
-const gear = Object.assign(document.createElement('button'), { id: 'gear', type: 'button', textContent: '⚙️', title: 'Ezarpenak' });
-gear.setAttribute('aria-label', 'Ezarpenak');
-gear.onclick = () => toggleModal(true);
-$('close').onclick = () => toggleModal(false);
-$('modal').onclick = e => { if (e.target === $('modal')) toggleModal(false); };
 $('replay').onclick = startGame;
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) toggleModal(false); });
-document.addEventListener('DOMContentLoaded', () => {
-  const clock = document.querySelector('.statusbar__clock');
-  const end = document.createElement('div');
-  end.className = 'bar-end';
-  clock.before(end);
-  end.append(gear, clock);
-});
 
 async function initDictionary() {
   DICTIONARIES = await loadSupportedDictionaries('oroimena');
