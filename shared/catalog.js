@@ -4,7 +4,7 @@ const catalogScriptUrl = document.currentScript
 const DICTIONARY_INDEX_URL = new URL('dictionaries/katalogoa.json', catalogScriptUrl).href;
 const DICTIONARY_BASE_URL = new URL('dictionaries/', catalogScriptUrl).href;
 
-async function loadSupportedDictionaries(appId, fallback = []) {
+async function loadSupportedDictionaries(appId) {
   try {
     const response = await fetch(DICTIONARY_INDEX_URL, { cache: 'no-store' });
     if (!response.ok) throw new Error(response.status);
@@ -17,8 +17,8 @@ async function loadSupportedDictionaries(appId, fallback = []) {
         description: entry.description || '',
         url: DICTIONARY_BASE_URL + entry.file,
       }));
-    return supported.length ? supported : fallback;
+    return supported;
   } catch (error) {
-    return fallback;
+    return [];
   }
 }

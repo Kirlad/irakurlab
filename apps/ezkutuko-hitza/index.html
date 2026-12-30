@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../shared/frame.css">
 <script src="../../shared/frame.js" defer data-title="🥷 Ezkutuko hitza" data-home="../../"></script>
 <script src="../../shared/euskera.js"></script>
-<script src="../../shared/catalog.js?v=20261227T1732"></script>
+<script src="../../shared/catalog.js?v=20261229T1200"></script>
 <style>
   .app-content { max-width: 820px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
@@ -393,12 +393,7 @@ function buildCountSettings() {
 async function init() {
   renderControls();
   buildCountSettings();
-  const fallback = [
-    { id: 'animaliak', name: 'Animalien hiztegia', url: '../../shared/dictionaries/animaliak.json' },
-    { id: 'hiria', name: 'Hiria', url: '../../shared/dictionaries/hiria.json' },
-  ];
-  dictionaries = await loadSupportedDictionaries('ezkutuko-hitza', fallback);
-  if (!Array.isArray(dictionaries) || dictionaries.length < 2) dictionaries = fallback;
+  dictionaries = await loadSupportedDictionaries('ezkutuko-hitza');
   for (const d of dictionaries) {
     const data = await loadDictionary(d);
     if (data) loaded[d.id] = data;

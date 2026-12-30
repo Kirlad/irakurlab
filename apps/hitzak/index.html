@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../../shared/frame.css">
 <script src="../../shared/frame.js" defer data-title="📖 Hitzak" data-home="../../"></script>
 <script src="../../shared/euskera.js"></script>
-<script src="../../shared/catalog.js?v=20261227T1527"></script>
+<script src="../../shared/catalog.js?v=20261229T1200"></script>
 <style>
   .app-content { max-width: 820px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
@@ -111,19 +111,14 @@ const KEY = 'hitzak';
 const PICTURES_DIR = '../../shared/pictures/';
 const NOT_FOUND = PICTURES_DIR + 'notfound-330.jpeg';
 
-const DICT_URL = '../../shared/dictionaries/';
-let DICTIONARIES = [
-  { id: 'animaliak', name: 'Animalien hiztegia', description: 'Euskarazko hiztegi osoa (hitzak silaba kopuruaren arabera).', url: DICT_URL+'animaliak.json' },
-  { id: 'hiria', name: 'Hiria', description: 'Hiriko irudiak eta hitzak.', url: DICT_URL+'hiria.json' },
-  { id: 'euskalterm', name: 'Hiztegi osoa', description: 'Euskarazko hiztegi osoa.', url: DICT_URL+'euskalterm.json' },
-];
+let DICTIONARIES = [];     // se rellena desde katalogoa.json
 
 const $ = id => document.getElementById(id);
 const state = {
   count: 2,
   upper: true,
   mode: 'whole',
-  dict: DICTIONARIES[0].id,
+  dict: '',
   showCard: true,
   cardInitial: 'hidden',
 };
@@ -134,7 +129,6 @@ if (!['whole', 'dots', 'tiles'].includes(state.mode)) {
 if (typeof state.showCard !== 'boolean') state.showCard = true;
 if (!['visible', 'hidden'].includes(state.cardInitial)) state.cardInitial = 'hidden';
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0].id;
 
 let dict = null;
 let entry = null; // { text: string, syllables: string[] }
@@ -364,7 +358,8 @@ document.addEventListener('DOMContentLoaded', () => {
 async function init() {
   renderWord();
   buildCardSettings();
-  DICTIONARIES = await loadSupportedDictionaries('hitzak', DICTIONARIES);
+  DICTIONARIES = await loadSupportedDictionaries('hitzak');
+  if (!DICTIONARIES.length) return setStatus('Ezin izan da hiztegien katalogoa kargatu.');
   if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0]?.id || '';
   buildDictionaryList();
   if (state.dict) useDictionary(state.dict);

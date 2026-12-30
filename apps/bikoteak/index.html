@@ -5,44 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bikoteak</title>
 <link rel="stylesheet" href="../../shared/frame.css">
-<script src="../../shared/frame.js" defer data-title="🧩 Bikoteak" data-home="../../"></script>
-<script src="../../shared/catalog.js?v=20261227T1527"></script>
+<script src="../../shared/frame.js" defer data-title="🖼️ Bikoteak" data-home="../../"></script>
+<script src="../../shared/catalog.js?v=20261229T1200"></script>
 <script src="../../shared/euskera.js"></script>
 <style>
   .app-content { max-width: 820px; }
-  .board { width: 100%; display: grid; grid-template-columns: repeat(var(--grid-size, 5), 1fr); gap: clamp(5px, 1.5vw, 12px); margin: 6px auto 20px; }
-  .card { aspect-ratio: 1; min-width: 0; min-height: 0; position: relative; border: 0; border-radius: clamp(8px, 2vw, 18px); background: transparent; padding: 0; perspective: 700px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  .card-inner { position: absolute; inset: 0; border-radius: inherit; transform-style: preserve-3d; transition: transform .35s ease, filter .35s ease, opacity .35s ease, scale .35s ease; }
-  .card-face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: inherit; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-  .card-back { background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(255,255,255,.38)); border: 3px solid rgba(255,255,255,.7); box-shadow: 0 5px 0 rgba(232,163,23,.9), 0 8px 16px rgba(0,0,0,.16); }
-  .card-back::before { content: ""; width: 38%; aspect-ratio: 1; border-radius: 28%; background: rgba(29,43,83,.16); transform: rotate(45deg); }
-  .card-front { transform: rotateY(180deg); background: #fff; color: #1d2b53; border: 3px solid transparent; box-shadow: 0 5px 0 #e8a317, 0 8px 16px rgba(0,0,0,.18); }
-  .card.flipped .card-inner { transform: rotateY(180deg); }
-  .card img { max-width: 88%; max-height: 88%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
-  .card-word { max-width: 92%; text-align: center; font-size: clamp(.62rem, 2.5vw, 1.35rem); font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
-  .card.blank .card-front { background: rgba(255,255,255,.48); box-shadow: none; }
-  .card.blank.revealed .card-inner { transform: rotateY(180deg); }
-  .card.matched { cursor: default; }
-  .card.matched .card-inner { transform: none; scale: .88; filter: grayscale(1); opacity: .62; transition: filter .35s ease, opacity .35s ease, scale .35s ease; }
-  .card.matched .card-back { display: none; }
-  .card.matched .card-front { transform: none; box-shadow: 0 3px 0 #aaa, 0 5px 10px rgba(0,0,0,.12); }
-  .card:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
   .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center; }
   button, select { font: inherit; color: inherit; min-height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); cursor: pointer; font-weight: 600; }
   button:disabled { opacity: .55; cursor: default; }
   select { font: inherit; color: inherit; min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--glass-border); background: var(--glass); cursor: pointer; font-weight: 600; }
   select option { color: #14213d; }
-  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
-  .toggle { min-width: 82px; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #1d2b53; }
   option { color: #14213d; }
   .primary { background: #fff; color: #1d2b53; }
   :focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
   .help { text-align: center; font-size: .9rem; margin: 10px 0; }
   h2 { font-size: 1.05rem; margin-bottom: 12px; }
   .bar-end { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 4px; }
-  #wordReadTimer { position: fixed; top: calc(var(--bar-h) + env(safe-area-inset-top, 0px)); left: 0; width: 100%; height: 3px; z-index: 20; background: #e8a317; transform-origin: left center; transform: scaleX(0); pointer-events: none; }
-  #wordReadTimer.running { animation: word-read-countdown 6s linear forwards; }
-  @keyframes word-read-countdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   #gear { min-height: 0; width: 40px; height: var(--bar-h); padding: 0; border: 0; border-radius: 8px; background: none; font-size: 1rem; }
   #modal, #winModal { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; align-items: flex-start; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
   #winModal { align-items: center; z-index: 6; }
@@ -56,19 +34,43 @@
   .win-body .celebration { font-size: 3rem; margin-bottom: 8px; }
   .win-body h2 { font-size: 1.5rem; }
   .win-body p { margin: 8px 0 18px; }
-  .radio { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; }
-  .radio input { margin-top: 5px; accent-color: #e8a317; }
-  .radio strong { display: block; }
-  .radio small { display: block; opacity: .85; margin-top: 2px; }
-  .window .help { text-align: left; }
-  @media (prefers-reduced-motion: reduce) { .card-inner { transition: none; } }
+  .board { --pic: clamp(84px, 26vw, 128px); margin: 18px 0 8px; }
+  .pair { display: grid; grid-template-columns: var(--pic) minmax(0, 1fr); gap: 14px; align-items: center; max-width: 480px; margin: 0 auto 14px; }
+  .slot { width: var(--pic); height: var(--pic); flex: none; display: flex; border-radius: 18px; }
+  .slot.target { border: 2px dashed var(--text); background: var(--glass); }
+  .slot.target:has(.card) { border: 0; background: none; }
+  #board.no-marks .card.wrong { border: 3px solid transparent; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0 4px; font-weight: 600; }
+  .toggle { min-width: 82px; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #fff; color: #1d2b53; }
+  .slot.over { outline: 4px solid #e8a317; outline-offset: 2px; }
+  .label { min-width: 0; padding: 14px 8px; overflow: hidden; white-space: nowrap; text-align: center; border-radius: 16px; background: #fff; color: #1d2b53; box-shadow: 0 5px 0 #e8a317, 0 8px 16px rgba(0,0,0,.18); font-size: clamp(1.1rem, 5.5vw, 2rem); font-weight: 800; }
+  .dot { opacity: .35; padding: 0 .08em; }
+  #pool { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 14px; margin-top: 26px; }
+  .card { width: 100%; height: 100%; min-height: 0; padding: 4px; border: 3px solid transparent; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 #e8a317, 0 8px 16px rgba(0,0,0,.18); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+  .card img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 12px; pointer-events: none; }
+  .card.selected { outline: 4px solid #e8a317; outline-offset: 2px; }
+  .card.dragging { position: fixed; margin: 0; z-index: 4; cursor: grabbing; }
+  .card.wrong { border-color: #d63c5a; border-style: dashed; }
+  .card.correct { border: 4px solid #2ea043; box-shadow: 0 0 0 4px rgba(46,160,67,.28), 0 0 20px rgba(126,231,135,.8); }
+  .actions { margin-top: 40px; }
+  .field { display: block; padding: 6px 0; font-weight: 600; }
+  .field select { display: block; margin-top: 4px; }
+  .window-body .panel { margin-bottom: 10px; }
 </style>
 </head>
 <body>
-<div id="wordReadTimer" aria-hidden="true"></div>
 <main class="app-content">
-  <div class="board" id="board" aria-live="polite"></div>
+  <div class="row">
+    <select id="count" aria-label="Silaba kopurua"></select>
+    <button id="caseBtn" type="button" aria-label="Maiuskulak / minuskulak" title="Maiuskulak / minuskulak"></button>
+    <button id="boxBtn" type="button" aria-label="Elkartuta / silabaka" title="Elkartuta / silabaka"></button>
+  </div>
+  <div class="board" id="board">
+    <div id="pairs"></div>
+    <div id="pool"></div>
+  </div>
   <p class="help" id="status" role="status" hidden></p>
+  <div class="row actions"><button class="primary" id="generate" type="button">✨ Hitz berriak</button></div>
 </main>
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
@@ -79,29 +81,15 @@
     </div>
     <div class="window-body">
       <section class="panel">
-        <h2>📚 Hiztegia</h2>
-        <label for="dictSelect" class="radio"><strong>Hiztegia</strong></label>
-        <select id="dictSelect" aria-label="Hiztegia"></select>
-        <p class="help" id="dictStatus" role="status" hidden></p>
+        <h2>📚 Hiztegiak</h2>
+        <label class="field">Hiztegia <select id="dict"></select></label>
       </section>
       <section class="panel">
-        <h2>🔤 Letra-mota</h2>
+        <label class="field">Hitz kopurua <select id="total"></select></label>
         <div class="toggle-row">
-          <span id="caseLabel">Maiuskulak</span>
-          <button class="toggle" id="caseToggle" type="button" aria-pressed="true" aria-label="Maiuskulak / minuskulak">AA</button>
+          <span>Erakutsi akatsen ertza</span>
+          <button class="toggle" id="marks" type="button" aria-label="Erakutsi akatsen ertza" aria-pressed="true">Bai</button>
         </div>
-      </section>
-      <section class="panel">
-        <h2>▦ Matrizearen tamaina</h2>
-        <label for="gridSize" class="radio">
-          <select id="gridSize" aria-label="Matrizearen tamaina"></select>
-        </label>
-      </section>
-      <section class="panel">
-        <h2>🔤 Gehienezko silaba kopurua</h2>
-        <label for="syllableLimit" class="radio">
-          <select id="syllableLimit" aria-label="Gehienezko silaba kopurua"></select>
-        </label>
       </section>
     </div>
   </div>
@@ -111,7 +99,7 @@
   <div class="window">
     <div class="win-body">
       <div class="celebration" aria-hidden="true">🎉</div>
-      <h2 id="winTitle">Bikote guztiak aurkitu dituzu!</h2>
+      <h2 id="winTitle">Bikote guztiak osatu dituzu!</h2>
       <p>Oso lan ona egin duzu.</p>
       <button class="primary" id="replay" type="button">Berriro jokatu</button>
     </div>
@@ -119,33 +107,16 @@
 </div>
 
 <script>
-const KEY = 'bikoteak';
+const KEY = 'bikoteak-plus';
 const PICTURES_DIR = '../../shared/pictures/';
-const NOT_FOUND = PICTURES_DIR + 'notfound-256.jpeg';
-const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-256.jpeg';
-const DICT_URL = '../../shared/dictionaries/';
-let DICTIONARIES = [
-  { id: 'animaliak', name: 'Animalien hiztegia', description: 'Animalien irudiak eta hitzak.', url: DICT_URL+'animaliak.json' },
-  { id: 'hiria', name: 'Hiria', description: 'Hiriko irudiak eta hitzak.', url: DICT_URL+'hiria.json' },
-  { id: 'euskalterm', name: 'Hiztegi osoa', description: 'Euskarazko hiztegi osoa.', url: DICT_URL+'euskalterm.json' },
-];
-
+let DICTIONARIES = [];     // se rellena desde katalogoa.json
 const $ = id => document.getElementById(id);
-const state = { dict: DICTIONARIES[0].id, upper: true, gridSize: 5, maxSyllables: 4 };
+const state = { count: 'all', upper: true, split: false, total: 3, dict: '', marks: true };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
-if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0].id;
-if (![3, 4, 5].includes(state.gridSize)) state.gridSize = 5;
-if (typeof state.upper !== 'boolean') state.upper = true;
-if (!Number.isInteger(state.maxSyllables) || state.maxSyllables < 1) state.maxSyllables = 4;
 
-let dict = null;
-let deck = [];
-let selected = [];
-let matchedPairs = 0;
-let locked = false;
-let blankCard = null;
 const cache = {};
+let selected = null, drag = null, round = 0, done = false;
 
 function shuffle(list) {
   for (let i = list.length - 1; i > 0; i--) {
@@ -175,141 +146,6 @@ function flattenDictionary(source) {
   return [...new Set(words)];
 }
 
-function getPairCount() {
-  return Math.floor((state.gridSize * state.gridSize) / 2);
-}
-
-function setStatus(text) {
-  for (const id of ['status', 'dictStatus']) {
-    $(id).textContent = text || '';
-    $(id).hidden = !text;
-  }
-}
-
-function makeCard(entry) {
-  const card = document.createElement('button');
-  card.type = 'button';
-  card.className = 'card';
-  card.dataset.word = entry.word;
-
-  const inner = document.createElement('div');
-  inner.className = 'card-inner';
-  const back = document.createElement('div');
-  back.className = 'card-face card-back';
-  back.setAttribute('aria-hidden', 'true');
-  const front = document.createElement('div');
-  front.className = 'card-face card-front';
-
-  if (entry.type === 'blank') {
-    card.className = 'card blank';
-  } else if (entry.type === 'image') {
-    const img = new Image();
-    img.alt = '';
-    img.draggable = false;
-    img.onerror = () => { img.onerror = null; img.src = NOT_FOUND; };
-    img.src = imageUrl(entry.word);
-    front.append(img);
-  } else {
-    const word = document.createElement('span');
-    word.className = 'card-word';
-    word.textContent = state.upper ? entry.word.toUpperCase() : entry.word.toLowerCase();
-    front.append(word);
-  }
-
-  inner.append(back, front);
-  card.append(inner);
-  const displayedWord = state.upper ? entry.word.toUpperCase() : entry.word.toLowerCase();
-  card.setAttribute('aria-label', entry.type === 'blank' ? 'Kartilla hutsa' : entry.type === 'image' ? 'Irudi karta' : `Hitz karta: ${displayedWord}`);
-  card.onclick = () => chooseCard(card, entry);
-  return card;
-}
-
-function chooseCard(card, entry) {
-  if (entry.type === 'blank') {
-    if (!card.classList.contains('revealed')) {
-      card.classList.add('revealed');
-      card.setAttribute('aria-label', 'Kartilla hutsa — agerian');
-      card.disabled = true;
-    }
-    return;
-  }
-  if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-
-  card.classList.add('flipped');
-  card.setAttribute('aria-pressed', 'true');
-  selected.push({ card, entry });
-  if (selected.length < 2) return;
-
-  locked = true;
-  const [first, second] = selected;
-  const secondIsWord = second.entry.type === 'word';
-  const timer = $('wordReadTimer');
-  const delay = secondIsWord ? 6000 : 850;
-  if (secondIsWord) {
-    timer.classList.remove('running');
-    void timer.offsetWidth;
-    timer.classList.add('running');
-  } else {
-    timer.classList.remove('running');
-  }
-  if (first.entry.word === second.entry.word && first.entry.type !== second.entry.type) {
-    window.setTimeout(() => {
-      first.card.classList.add('matched');
-      second.card.classList.add('matched');
-      first.card.classList.remove('flipped');
-      second.card.classList.remove('flipped');
-      first.card.disabled = true;
-      second.card.disabled = true;
-      matchedPairs++;
-      timer.classList.remove('running');
-      timer.style.transform = 'scaleX(0)';
-      selected = [];
-      locked = false;
-      if (matchedPairs === getPairCount()) showWin();
-    }, secondIsWord ? delay : 280);
-  } else {
-    window.setTimeout(() => {
-      timer.classList.remove('running');
-      first.card.classList.remove('flipped');
-      second.card.classList.remove('flipped');
-      first.card.setAttribute('aria-pressed', 'false');
-      second.card.setAttribute('aria-pressed', 'false');
-      selected = [];
-      locked = false;
-    }, delay);
-  }
-}
-
-function startGame() {
-  if (!dict) return;
-  const pairCount = Math.floor((state.gridSize * state.gridSize) / 2);
-  $('board').style.setProperty('--grid-size', state.gridSize);
-  const words = shuffle(
-    flattenDictionary(dict).filter(word => splitSyllables(word).length <= state.maxSyllables)
-  );
-  const available = words.slice(0, pairCount);
-  if (available.length < pairCount) {
-    setStatus(`Hiztegi honek ez du ${pairCount} bikote egiteko hitz nahikorik.`);
-    $('board').replaceChildren();
-    return;
-  }
-  setStatus('');
-  matchedPairs = 0;
-  selected = [];
-  locked = false;
-  deck = shuffle([
-    ...available.flatMap(word => [
-      { word, type: 'image' },
-      { word, type: 'word' },
-    ]),
-    ...(state.gridSize % 2 ? [{ word: '', type: 'blank' }] : []),
-  ]);
-  blankCard = null;
-  $('winModal').hidden = true;
-  document.querySelector('main').inert = false;
-  $('board').replaceChildren(...deck.map(entry => makeCard(entry)));
-}
-
 async function loadDictionary(entry) {
   if (!cache[entry.url]) {
     const response = await fetch(entry.url);
@@ -319,74 +155,325 @@ async function loadDictionary(entry) {
   return cache[entry.url];
 }
 
-async function useDictionary(id) {
-  const entry = DICTIONARIES.find(d => d.id === id);
-  setStatus('');
+const NOT_FOUND = PICTURES_DIR + 'notfound-330.jpeg';
+const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-330.jpeg';
+const format = word => state.upper ? word.toUpperCase() : word.toLowerCase();
+const words = () => [...document.querySelectorAll('.card')];
+
+function setStatus(text) {
+  $('status').textContent = text;
+  $('status').hidden = !text;
+}
+
+function fit(label) {
+  label.style.fontSize = '';
+  let px = parseFloat(getComputedStyle(label).fontSize);
+  while (label.scrollWidth > label.clientWidth && px > 10) label.style.fontSize = --px + 'px';
+}
+
+function writeLabel(label) {
+  const word = label.dataset.word;
+  const parts = state.split ? splitSyllables(word) : [word];
+  label.replaceChildren(...parts.flatMap((part, i) => {
+    const text = document.createTextNode(format(part));
+    return i ? [Object.assign(document.createElement('span'), { className: 'dot', textContent: '·' }), text] : [text];
+  }));
+  fit(label);
+}
+const writeLabels = () => document.querySelectorAll('.label').forEach(writeLabel);
+
+function fillCounts(list) {
+  const counts = [...new Set(list.map(w => splitSyllables(w).length))]
+    .filter(n => list.filter(w => splitSyllables(w).length === n).length >= state.total)
+    .sort((a, b) => a - b);
+  const active = counts.includes(state.count) ? state.count : 'all';
+  $('count').replaceChildren(new Option('Guztiak', 'all'), ...counts.map(n => new Option(`${n} silaba`, n)));
+  $('count').value = String(active);
+  return active;
+}
+
+function makeCard(word) {
+  const card = document.createElement('button');
+  card.type = 'button';
+  card.className = 'card';
+  card.dataset.word = word;
+  card.setAttribute('aria-label', word);
+  const img = new Image();
+  img.alt = '';
+  img.draggable = false;
+  img.onerror = () => { img.onerror = null; img.src = NOT_FOUND; };
+  img.src = imageUrl(word);
+  card.append(img);
+  card.onpointerdown = startDrag;
+  card.onclick = e => { if (e.detail === 0) tap(card); };
+  return card;
+}
+
+async function newGame() {
+  const mine = ++round;
+  drag?.card.remove();
+  drag = null;
+  $('winModal').hidden = true;
+  document.querySelector('main').inert = !$('modal').hidden;
+  let list;
   try {
-    dict = await loadDictionary(entry);
-    state.dict = id;
-    save();
+    list = flattenDictionary(await loadDictionary(DICTIONARIES.find(d => d.id === state.dict)));
   } catch (e) {
-    setStatus('Ezin izan da hiztegia kargatu. Ireki aplikazioa web-zerbitzari baten bidez (ez fitxategi gisa).');
-    markDictionary(state.dict);
-    if (!dict) return;
+    setStatus('Ezin izan da hiztegia kargatu. Ireki aplikazioa web-zerbitzari baten bidez.');
+    return;
   }
-  markDictionary(state.dict);
-  startGame();
-}
-
-function markDictionary(id) {
-  $('dictSelect').value = id;
-}
-
-function buildDictionaryList() {
-  $('dictSelect').replaceChildren(...DICTIONARIES.map(d =>
-    new Option(d.name, d.id, false, d.id === state.dict)
-  ));
-  $('dictSelect').onchange = () => useDictionary($('dictSelect').value);
-}
-
-function buildChoiceOptions() {
-  const renderCase = () => {
-    $('caseToggle').textContent = state.upper ? 'AA' : 'aa';
-    $('caseToggle').setAttribute('aria-pressed', String(state.upper));
-    $('caseToggle').setAttribute('aria-label', state.upper ? 'Maiuskulak' : 'Minuskulak');
-    $('caseLabel').textContent = state.upper ? 'Larriak' : 'Xeheak';
-  };
-  renderCase();
-  $('caseToggle').onclick = () => {
-    state.upper = !state.upper;
-    save();
-    renderCase();
-    startGame();
-  };
-
-  const grid = $('gridSize');
-  grid.replaceChildren(...[3, 4, 5].map(size => {
-    const description = size % 2 ? ' (karta hutsa)' : ' (hutsa gabe)';
-    return new Option(`${size} × ${size}${description}`, size, false, size === state.gridSize);
+  if (mine !== round) return;
+  list = [...new Set(list)];
+  const n = fillCounts(list);
+  const chosen = shuffle(list.filter(w => n === 'all' || splitSyllables(w).length === n)).slice(0, state.total);
+  selected = null; done = false;
+  $('pool').style.minHeight = '';
+  setStatus('');
+  $('pairs').replaceChildren(...chosen.map(word => {
+    const row = Object.assign(document.createElement('div'), { className: 'pair' });
+    const slot = newSlot();
+    slot.classList.add('target');
+    slot.dataset.word = word;
+    slot.tabIndex = 0;
+    slot.setAttribute('role', 'group');
+    slot.setAttribute('aria-label', word);
+    slot.onkeydown = e => {
+      if (e.target === slot && (e.key === 'Enter' || e.key === ' ') && selected && !done) {
+        e.preventDefault();
+        moveTo(selected, { slot });
+      }
+    };
+    const label = Object.assign(document.createElement('div'), { className: 'label' });
+    label.dataset.word = word;
+    row.append(slot, label);
+    return row;
   }));
-  grid.value = String(state.gridSize);
-  grid.onchange = () => {
-    state.gridSize = Number(grid.value);
-    save();
-    startGame();
-  };
+  $('pool').replaceChildren(...shuffle([...chosen]).map(word => {
+    const home = newSlot();
+    home.append(makeCard(word));
+    return home;
+  }));
+  writeLabels();
+  // La zona de abajo conserva su altura para que el botón no se mueva
+  $('pool').style.minHeight = $('pool').offsetHeight + 'px';
 }
 
-function buildSyllableLimit() {
-  const select = $('syllableLimit');
-  select.replaceChildren(...Array.from({ length: 6 }, (_, i) => i + 1).map(limit => {
-    const option = new Option(`${limit} silaba${limit === 1 ? '' : ' gehienez'}`, limit, false, limit === state.maxSyllables);
-    return option;
-  }));
-  select.value = String(state.maxSyllables);
-  select.onchange = () => {
-    state.maxSyllables = Number(select.value);
-    save();
-    startGame();
-  };
+function select(card) {
+  selected?.classList.remove('selected');
+  selected = card;
+  card?.classList.add('selected');
 }
+
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const newSlot = () => Object.assign(document.createElement('div'), { className: 'slot' });
+const poolSlots = () => [...$('pool').querySelectorAll('.slot')];
+
+// Aplica un cambio y desliza las tarjetas desde donde estaban
+function slide(change) {
+  const before = new Map(words().map(card => [card, card.getBoundingClientRect()]));
+  change();
+  if (still.matches) return;
+  before.forEach((old, card) => {
+    if (!card.isConnected || card.classList.contains('dragging')) return;
+    const now = card.getBoundingClientRect();
+    const dx = old.left - now.left, dy = old.top - now.top;
+    if (dx || dy) card.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 220, easing: 'ease-out' });
+  });
+}
+
+function insertInPool(slot, index) {
+  $('pool').insertBefore(slot, poolSlots()[index] || null);
+}
+
+// Dónde está una tarjeta: casilla lateral o posición en la columna central
+function placeOf(card) {
+  const slot = card.parentElement;
+  const index = poolSlots().indexOf(slot);
+  return index < 0 ? { slot } : { index };
+}
+
+// Coloca una tarjeta suelta en una casilla o en la columna central
+function put(card, place) {
+  if (place.slot) return place.slot.append(card);
+  const slot = newSlot();
+  slot.append(card);
+  insertInPool(slot, place.index);
+}
+
+function take(card) {
+  const slot = card.parentElement;
+  card.remove();
+  if (slot.parentElement === $('pool')) slot.remove();
+}
+
+// target: casilla (si está ocupada se intercambian) o { index } en la columna central
+function settle(card, origin, target) {
+  const other = target.slot?.querySelector('.card');
+  if (other) take(other);
+  put(card, target);
+  if (other) put(other, origin);
+}
+
+function moveTo(card, target) {
+  slide(() => {
+    const origin = placeOf(card);
+    if (target.slot === card.parentElement) return;
+    take(card);
+    settle(card, origin, target);
+  });
+  select(null);
+  check();
+}
+
+const targetFor = slot => slot.parentElement === $('pool') ? { index: poolSlots().indexOf(slot) } : { slot };
+
+function tap(card) {
+  if (done) return;
+  if (!selected || selected === card) return select(selected ? null : card);
+  const place = placeOf(card);
+  if (place.slot) return moveTo(selected, place);
+  // Sobre una tarjeta del centro: intercambio si la elegida viene de un lado
+  const from = placeOf(selected);
+  if (from.slot) return moveTo(card, from);
+  select(card);
+}
+
+function check() {
+  const cards = words();
+  cards.forEach(card => card.classList.remove('wrong'));
+  setStatus('');
+  if (cards.some(card => !card.closest('.target'))) return;
+  const wrong = cards.filter(card => card.closest('.target').dataset.word !== card.dataset.word);
+  if (wrong.length) {
+    wrong.forEach(card => card.classList.add('wrong'));
+    setStatus('Irudi batzuk ez daude beren lekuan.');
+    return;
+  }
+  done = true;
+  cards.forEach(card => { card.classList.add('correct'); card.disabled = true; });
+  const mine = round;
+  setTimeout(() => { if (mine === round) showWin(); }, 700);
+}
+
+// Casilla de una pareja o posición en la zona de imágenes
+function targetAt(x, y) {
+  const slot = document.elementsFromPoint(x, y).find(el => el.classList.contains('slot'));
+  if (slot?.classList.contains('target')) return { slot };
+  const pool = $('pool').getBoundingClientRect();
+  if (x < pool.left || x > pool.right || y < pool.top || y > pool.bottom) return null;
+  const index = poolSlots().filter(s => s.firstChild).filter(s => {
+    const r = s.getBoundingClientRect();
+    return y > r.bottom || (y >= r.top && x > r.left + r.width / 2);
+  }).length;
+  return { index };
+}
+
+// Abre hueco en el centro y resalta la casilla lateral
+function preview(target) {
+  document.querySelectorAll('.slot').forEach(s => s.classList.toggle('over', s === target?.slot));
+  const { gap } = drag;
+  const index = target && !target.slot ? target.index : null;
+  if (index === null) {
+    if (gap.isConnected) slide(() => gap.remove());
+  } else if (poolSlots().indexOf(gap) !== index) {
+    slide(() => { gap.remove(); insertInPool(gap, index); });
+  }
+}
+
+function startDrag(e) {
+  if (done || drag || e.button !== 0) return;
+  drag = { card: e.currentTarget, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+}
+
+// La tarjeta sale de su sitio y las de debajo suben
+function lift() {
+  const { card } = drag;
+  const rect = card.getBoundingClientRect();
+  Object.assign(drag, { moved: true, origin: placeOf(card), left: rect.left, top: rect.top, gap: newSlot() });
+  card.getAnimations().forEach(a => a.cancel());
+  slide(() => {
+    take(card);
+    card.classList.add('dragging');
+    Object.assign(card.style, { left: rect.left + 'px', top: rect.top + 'px', width: rect.width + 'px', height: rect.height + 'px' });
+    document.body.append(card);
+  });
+}
+
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved) {
+    if (Math.hypot(dx, dy) < 6) return;
+    lift();
+  }
+  drag.card.style.left = drag.left + dx + 'px';
+  drag.card.style.top = drag.top + dy + 'px';
+  preview(targetAt(e.clientX, e.clientY));
+});
+
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { card, moved, origin, gap } = drag;
+  const cancelled = e.type === 'pointercancel';
+  if (!moved) {
+    drag = null;
+    if (!cancelled) tap(card);
+    return;
+  }
+  const target = (!cancelled && targetAt(e.clientX, e.clientY)) || origin;
+  drag = null;
+  document.querySelectorAll('.slot').forEach(s => s.classList.remove('over'));
+  const from = card.getBoundingClientRect();
+  slide(() => {
+    gap.remove();
+    card.classList.remove('dragging');
+    card.removeAttribute('style');
+    settle(card, origin, target);
+  });
+  if (!still.matches) {
+    const to = card.getBoundingClientRect();
+    card.animate([{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px)` }, { transform: 'none' }], { duration: 160, easing: 'ease-out' });
+  }
+  select(null);
+  check();
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+// Tocar un hueco o la zona central coloca la palabra seleccionada
+$('board').addEventListener('click', e => {
+  if (!selected || done || e.target.closest('.card')) return;
+  const slot = e.target.closest('.slot.target');
+  if (slot) moveTo(selected, targetFor(slot));
+  else if (e.target.closest('#pool')) moveTo(selected, { index: poolSlots().length });
+});
+
+function renderSettings() {
+  $('dict').replaceChildren(...DICTIONARIES.map(d => new Option(d.name, d.id)));
+  $('dict').value = state.dict;
+}
+$('dict').onchange = () => { state.dict = $('dict').value; save(); newGame(); };
+$('total').replaceChildren(...[2, 3, 4, 5].map(n => new Option(`${n} hitz`, n)));
+const renderMarks = () => {
+  $('marks').textContent = state.marks ? 'Bai' : 'Ez';
+  $('marks').setAttribute('aria-pressed', String(state.marks));
+  $('board').classList.toggle('no-marks', !state.marks);
+};
+$('marks').onclick = () => { state.marks = !state.marks; save(); renderMarks(); };
+$('total').onchange = () => { state.total = +$('total').value; save(); newGame(); };
+$('count').onchange = () => {
+  state.count = $('count').value === 'all' ? 'all' : +$('count').value;
+  save(); newGame();
+};
+const renderCase = () => {
+  $('caseBtn').textContent = state.upper ? 'AA' : 'aa';
+  $('boxBtn').textContent = state.split ? '·' : '▢';
+  $('boxBtn').setAttribute('aria-pressed', state.split);
+};
+$('caseBtn').onclick = () => { state.upper = !state.upper; save(); renderCase(); writeLabels(); };
+$('boxBtn').onclick = () => { state.split = !state.split; save(); renderCase(); writeLabels(); };
+$('generate').onclick = newGame;
+window.addEventListener('resize', () => document.querySelectorAll('.label').forEach(fit));
 
 function showWin() {
   $('winModal').hidden = false;
@@ -405,7 +492,7 @@ gear.setAttribute('aria-label', 'Ezarpenak');
 gear.onclick = () => toggleModal(true);
 $('close').onclick = () => toggleModal(false);
 $('modal').onclick = e => { if (e.target === $('modal')) toggleModal(false); };
-$('replay').onclick = startGame;
+$('replay').onclick = newGame;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) toggleModal(false); });
 document.addEventListener('DOMContentLoaded', () => {
   const clock = document.querySelector('.statusbar__clock');
@@ -415,15 +502,18 @@ document.addEventListener('DOMContentLoaded', () => {
   end.append(gear, clock);
 });
 
-async function initDictionary() {
-  DICTIONARIES = await loadSupportedDictionaries('bikoteak', DICTIONARIES);
-  if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0]?.id || '';
-  buildDictionaryList();
-  buildChoiceOptions();
-  buildSyllableLimit();
-  if (state.dict) useDictionary(state.dict);
+async function init() {
+  DICTIONARIES = await loadSupportedDictionaries('bikoteak');
+  if (!DICTIONARIES.length) return setStatus('Ezin izan da hiztegien katalogoa kargatu.');
+  if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0].id;
+  if (![2, 3, 4, 5].includes(state.total)) state.total = 3;
+  $('total').value = String(state.total);
+  renderCase();
+  renderMarks();
+  renderSettings();
+  newGame();
 }
-initDictionary();
+init();
 </script>
 </body>
 </html>
