@@ -10,7 +10,7 @@
 <style>
   .app-content { max-width: 980px; }
   .layout { display: grid; grid-template-columns: minmax(280px, 1fr) 210px; gap: clamp(12px, 3vw, 24px); align-items: start; }
-  .board { width: 100%; display: grid; grid-template-columns: repeat(10, 1fr); gap: clamp(3px, 1vw, 7px); }
+  .board { width: 100%; display: grid; grid-template-columns: repeat(var(--size, 10), 1fr); gap: clamp(3px, 1vw, 7px); }
   .letter { aspect-ratio: 1; min-width: 0; padding: 0; border: 2px solid var(--glass-border); border-radius: clamp(7px, 1.5vw, 12px); background: rgba(255,255,255,.8); color: #1d2b53; display: grid; place-items: center; font-size: clamp(.72rem, 3vw, 1.35rem); font-weight: 800; line-height: 1; cursor: pointer; box-shadow: 0 3px 0 rgba(232,163,23,.75); transition: background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
   .letter.selected { background: #ffe066; color: #1d2b53; transform: scale(.92); box-shadow: 0 2px 0 #c49300; }
   .letter.found { background: #74c69d; color: #fff; border-color: #52b788; transform: none; box-shadow: 0 3px 0 #2d6a4f; cursor: pointer; opacity: 1; }
@@ -98,6 +98,17 @@
         </div>
       </section>
       <section class="panel">
+        <h2>🔲 Tamaina</h2>
+        <label class="toggle-row">
+          <span>Gelaxkak</span>
+          <select id="size"></select>
+        </label>
+        <label class="toggle-row">
+          <span>Hitz kopurua</span>
+          <select id="wordCount"></select>
+        </label>
+      </section>
+      <section class="panel">
         <h2>🎯 Zailtasuna</h2>
         <label for="difficulty" class="radio">
           <select id="difficulty" aria-label="Zailtasuna">
@@ -139,21 +150,32 @@ const KEY = 'hizki-zopa';
 const PICTURES_DIR = '../../shared/pictures/';
 const NOT_FOUND = PICTURES_DIR + 'notfound-128.jpeg';
 const imageUrl = word => PICTURES_DIR + encodeURIComponent(word) + '-128.jpeg';
-const SIZE = 10;
-const WORD_COUNT = 10;
+const SIZES = [6, 7, 8, 9, 10];   // casillas por lado
+const MIN_WORDS = 3;              // el máximo de palabras es igual al lado
 // Sentidos permitidos [fila, columna]: →, ↓, ↘ y ↗
-const DIRECTIONS = {
-  easy: [[0, 1]],
-  medium: [[0, 1], [1, 0]],
-  hard: [[0, 1], [1, 0], [1, 1], [-1, 1]],
+const HORIZONTAL = [[0, 1]];
+const VERTICAL = [[1, 0]];
+const DIAGONAL = [[1, 1], [-1, 1]];
+// Las palabras se reparten a partes iguales entre los grupos de cada nivel
+const GROUPS = {
+  easy: [HORIZONTAL],
+  medium: [HORIZONTAL, VERTICAL],
+  hard: [HORIZONTAL, VERTICAL, DIAGONAL],
 };
+const DIRECTIONS = Object.fromEntries(Object.entries(GROUPS).map(([level, groups]) => [level, groups.flat()]));
 let DICTIONARIES = [];     // se rellena desde katalogoa.json
 
 const $ = id => document.getElementById(id);
-const state = { dict: '', upper: true, difficulty: 'medium', showWord: true };
+const state = { dict: '', upper: true, difficulty: 'medium', showWord: true, size: 10, count: 10 };
 try { Object.assign(state, JSON.parse(localStorage.getItem(KEY))); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 if (!['easy', 'medium', 'hard'].includes(state.difficulty)) state.difficulty = 'medium';
+if (!SIZES.includes(state.size)) state.size = 10;
+const clampCount = () => {
+  if (!Number.isInteger(state.count)) state.count = state.size;
+  state.count = Math.min(Math.max(state.count, MIN_WORDS), state.size);
+};
+clampCount();
 
 let dict = null;
 let words = [];
@@ -187,7 +209,7 @@ function flattenDictionary(source) {
     group.forEach(raw => {
       const word = typeof raw === 'string' ? raw : Array.isArray(raw) ? raw[0] : raw && raw.word ? raw.word : '';
       const clean = String(word).trim().toLowerCase().replace(/[^a-zñç]/g, '');
-      if (clean.length >= 3 && clean.length <= SIZE && !seen.has(clean)) {
+      if (clean.length >= 3 && clean.length <= state.size && !seen.has(clean)) {
         seen.add(clean);
         out.push(clean);
       }
@@ -202,13 +224,8 @@ function imageExists(word) {
     .catch(() => false);
 }
 
-async function chooseWords() {
-  const candidates = shuffle(flattenDictionary(dict));
-  return candidates.slice(0, WORD_COUNT);
-}
-
 function inBounds(row, col) {
-  return row >= 0 && row < SIZE && col >= 0 && col < SIZE;
+  return row >= 0 && row < state.size && col >= 0 && col < state.size;
 }
 
 function canPlace(word, row, col, dr, dc) {
@@ -221,11 +238,11 @@ function canPlace(word, row, col, dr, dc) {
   return true;
 }
 
-function placeWord(word) {
-  const directions = shuffle([...DIRECTIONS[state.difficulty]]);
+function placeWord(word, allowed) {
+  const directions = shuffle([...allowed]);
   const options = [];
-  for (let row = 0; row < SIZE; row++) {
-    for (let col = 0; col < SIZE; col++) {
+  for (let row = 0; row < state.size; row++) {
+    for (let col = 0; col < state.size; col++) {
       for (const [dr, dc] of directions) {
         if (canPlace(word, row, col, dr, dc)) options.push([row, col, dr, dc]);
       }
@@ -238,21 +255,25 @@ function placeWord(word) {
     const r = row + dr * i;
     const c = col + dc * i;
     grid[r][c] = word[i];
-    cells.push(r * SIZE + c);
+    cells.push(r * state.size + c);
   }
   placements.push({ word, cells });
   return true;
 }
 
-function buildGrid(candidateWords) {
+function buildGrid(candidateWords, strict) {
   for (let attempt = 0; attempt < 30; attempt++) {
-    grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(''));
+    grid = Array.from({ length: state.size }, () => Array(state.size).fill(''));
     placements = [];
     const ordered = [...candidateWords].sort((a, b) => b.length - a.length);
-    if (ordered.every(placeWord)) {
+    // Un grupo por palabra, por turnos; si no es divisible, el sobrante es al azar
+    const groups = shuffle([...GROUPS[state.difficulty]]);
+    const turns = shuffle(ordered.map((_, i) => groups[i % groups.length]));
+    // Si no es estricto y a una palabra no le cabe su turno, usa otra dirección
+    if (ordered.every((word, i) => placeWord(word, turns[i]) || (!strict && placeWord(word, DIRECTIONS[state.difficulty])))) {
       const alphabet = 'abcdefghijklmnoprstuvxyz';
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
+      for (let r = 0; r < state.size; r++) {
+        for (let c = 0; c < state.size; c++) {
           if (!grid[r][c]) grid[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
         }
       }
@@ -272,7 +293,7 @@ function clearSelection() {
 function selectedLine() {
   if (selected.length < 2) return null;
   const cells = selected
-    .map(index => ({ index, row: Math.floor(index / SIZE), col: index % SIZE }))
+    .map(index => ({ index, row: Math.floor(index / state.size), col: index % state.size }))
     .sort((a, b) => a.col - b.col || a.row - b.row);
   const dr = cells[1].row - cells[0].row;
   const dc = cells[1].col - cells[0].col;
@@ -357,9 +378,9 @@ function markFoundWord(word) {
 
 function renderBoard() {
   const cells = [];
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      const index = r * SIZE + c;
+  for (let r = 0; r < state.size; r++) {
+    for (let c = 0; c < state.size; c++) {
+      const index = r * state.size + c;
       const letter = grid[r][c];
       const cell = document.createElement('button');
       cell.type = 'button';
@@ -371,30 +392,33 @@ function renderBoard() {
       cells.push(cell);
     }
   }
+  $('board').style.setProperty('--size', state.size);
   $('board').replaceChildren(...cells);
   renderWordList();
 }
 
-async function generate() {
+function generate() {
   if (!dict) return;
   setStatus('');
   clearSelection();
   foundWords = new Set();
-  const candidates = await chooseWords();
-  if (candidates.length < WORD_COUNT) {
-    setStatus(`Ez daude irudi nahiko dituen ${WORD_COUNT} hitz hiztegi honetan.`);
+  $('winModal').hidden = true;
+  const candidates = flattenDictionary(dict);
+  let built = false;
+  // En cada intento se sortean otras palabras, por si la combinación no cabe
+  for (let i = 0; i < 40 && !built && candidates.length >= state.count; i++) {
+    words = shuffle(candidates).slice(0, state.count);
+    built = buildGrid(words, i < 30);   // los últimos intentos relajan el reparto
+  }
+  if (!built) {
+    setStatus(candidates.length < state.count
+      ? `Ez daude ${state.count} hitz nahikoa hiztegi honetan.`
+      : 'Ezin izan da zopa sortu. Saiatu berriro.');
     $('board').replaceChildren();
     $('words').replaceChildren();
     return;
   }
-  words = candidates;
-  for (let i = 0; i < 40 && !buildGrid(words); i++) {}
-  if (!placements.length) {
-    setStatus('Ezin izan da zopa sortu. Saiatu berriro.');
-    return;
-  }
-  $('winModal').hidden = true;
-  document.querySelector('main').inert = false;
+  document.querySelector('main').inert = !$('modal').hidden;
   renderBoard();
 }
 
@@ -444,6 +468,27 @@ function buildDifficultyOption() {
   };
 }
 
+function buildSizeOptions() {
+  const fillCounts = () => {
+    const counts = Array.from({ length: state.size - MIN_WORDS + 1 }, (_, i) => MIN_WORDS + i);
+    $('wordCount').replaceChildren(...counts.map(n => new Option(n, n, false, n === state.count)));
+  };
+  $('size').replaceChildren(...SIZES.map(n => new Option(`${n} × ${n}`, n, false, n === state.size)));
+  fillCounts();
+  $('size').onchange = () => {
+    state.size = Number($('size').value);
+    clampCount();
+    fillCounts();
+    save();
+    generate();
+  };
+  $('wordCount').onchange = () => {
+    state.count = Number($('wordCount').value);
+    save();
+    generate();
+  };
+}
+
 function showWin() {
   $('winModal').hidden = false;
   document.querySelector('main').inert = true;
@@ -483,6 +528,7 @@ async function initDictionary() {
   if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0]?.id || '';
   buildDictionaryList();
   buildDifficultyOption();
+  buildSizeOptions();
   if (state.dict) useDictionary(state.dict);
 }
 initDictionary();
