@@ -5,67 +5,35 @@
       "name": "Animaliak",
       "description": "Animalien irudiak eta hitzak.",
       "file": "animaliak.json",
-      "apps": ["hitzak", "hitzak+", "irudiak", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
     },
     {
       "id": "gorputza",
       "name": "Gorputza",
       "description": "Gorputzaren irudiak eta hitzak.",
       "file": "gorputza.json",
-      "apps": ["hitzak", "hitzak+", "irudiak", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
     },
     {
       "id": "hiria",
       "name": "Hiria",
       "description": "Hiriko irudiak eta hitzak.",
       "file": "hiria.json",
-      "apps": ["hitzak", "hitzak+", "irudiak", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
     }
   ],
-  "applications": [
-    {
-      "position": 1,
-      "id": "sasihitzak"
-    },
-    {
-      "position": 2,
-      "id": "hitzak"
-    },
-    {
-      "position": 3,
-      "id": "hitzak+"
-    },
-    {
-      "position": 4,
-      "id": "irudiak"
-    },
-    {
-      "position": 5,
-      "id": "anagramak"
-    },
-    {
-      "position": 6,
-      "id": "bikoteak"
-    },
-    {
-      "position": 7,
-      "id": "oroimena"
-    },
-    {
-      "position": 8,
-      "id": "taldeak"
-    },
-    {
-      "position": 9,
-      "id": "hizki-zopa"
-    },
-    {
-      "position": 10,
-      "id": "ezkutuko-hitza"
-    },
-    {
-      "position": 11,
-      "id": "behatzailea"
-    }
-  ]
+  "apps": [
+  { "position": 1, "id": "sasihitzak" },
+  { "position": 2, "id": "hitzak" },
+  { "position": 3, "id": "hitzak+" },
+  { "position": 4, "id": "irudiak" },
+  { "position": 5, "id": "hitzak-osatu" },
+  { "position": 6, "id": "anagramak" },
+  { "position": 7, "id": "bikoteak" },
+  { "position": 8, "id": "oroimena" },
+  { "position": 9, "id": "taldeak" },
+  { "position": 10, "id": "hizki-zopa" },
+  { "position": 11, "id": "ezkutuko-hitza" },
+  { "position": 12, "id": "behatzailea" }
+]
 } 

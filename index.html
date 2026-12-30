@@ -79,45 +79,51 @@
 </main>
 
 <!-- ============================================================
-     CONFIGURACIÓN DE APLICACIONES
-     Para añadir una app, copia un bloque y cambia sus campos:
-       id     → identificador único
-       name   → nombre que se muestra bajo el icono
-       href   → ruta o URL de la aplicación
-       icon   → emoji, texto corto o un <svg> (24x24, trazo con currentColor)
-       color  → fondo del icono (cualquier valor CSS: color o gradiente)
-     Cuando crezca, mueve este bloque a un archivo apps.js
-     y cárgalo con <script src="apps.js"></script>.
+     Para añadir una app:
+       1. Crea apps/<id>/ con su index.html y su <id>.json
+          (id, name, icon, color, description, edu)
+       2. Añade el id a "applications" en shared/dictionaries/katalogoa.json
+          ("position" decide el orden)
      ============================================================ -->
-<script>
-const APPS = [
-  { id: "sasihitzak",  name: "Sasi-hitzak",  href: "apps/sasihitzak/", icon: "🌀", color: "linear-gradient(145deg,#4fd1c5,#2a9d8f)"},
-  { id: "hitzak",      name: "Hitzak",      href: "apps/hitzak/",      icon: "📖", color: "linear-gradient(145deg,#f7c948,#e8a317)" },
-  { id: "hitzak",      name: "Hitzak+",     href: "apps/hitzak+/",     icon: "🗂️", color: "linear-gradient(145deg,#4ecb8d,#1f9d63)" },
-  { id: "Irudiak",     name: "Irudiak",     href: "apps/irudiak/",     icon: "🖼️", color: "linear-gradient(145deg,#6ab7ff,#3a6fd8)" },
-  { id: "anagramak",   name: "Anagramak",   href: "apps/anagramak/",   icon: "🔀", color: "linear-gradient(145deg,#ff9f68,#e8663d)" },
-  { id: "bikoteak",    name: "Bikoteak",    href: "apps/bikoteak/",    icon: "🧩", color: "linear-gradient(145deg,#8e9eff,#5b6bd6)" },
-  { id: "oroimena",    name: "Oroimena",    href: "apps/oroimena/",    icon: "🧠", color: "linear-gradient(145deg,#6fd3c1,#2f9e8f)" },
-  { id: "taldeak",     name: "Taldeak",     href: "apps/taldeak/",     icon: "🗃️", color: "linear-gradient(145deg,#f58fb4,#c94f86)" },
-  { id: "hizki-zopa",  name: "Hizki-zopa",  href: "apps/hizki-zopa/", icon: "🔤", color: "linear-gradient(145deg,#74c69d,#40916c)" },
-  { id: "ezkutuko-hitza", name: "Ezkutuko hitza", href: "apps/ezkutuko-hitza/", icon: "🥷", color: "linear-gradient(145deg,#9b5de5,#6a3bb2)" },
-  //{ id: "test",        name: "Test",        href: "apps/plantilla/",   icon: "🧮", color: "linear-gradient(145deg,#5a5f6b,#2c3038)" },
-  { id: "behatzailea", name: "Behatzailea",  href: "apps/behatzailea/", icon: "🔍", color: "linear-gradient(145deg,#ff6b6b,#d63c5a)" },
-  //{ id: "ajustes",     name: "Ajustes",     href: "apps/ajustes/",     icon: "⚙️",  color: "linear-gradient(145deg,#a3a8b5,#6b7080)" },
-];
-</script>
 
 <!-- ============================================================
      LÓGICA DEL HUB (no necesitas tocarla para añadir apps)
      ============================================================ -->
 <script>
-(() => {
+(async () => {
   const grid = document.getElementById("grid");
   const input = document.getElementById("search");
   const empty = document.getElementById("empty");
 
   // Normaliza texto: minúsculas y sin acentos
   const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+  // Lee un JSON sin usar una copia antigua de la caché
+  async function readJson(url) {
+    const response = await fetch(url, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`${response.status} ${url}`);
+    return response.json();
+  }
+
+  // Apps del catálogo, en orden; si el JSON de una falla, se omite solo esa
+  async function loadApps() {
+    const catalog = await readJson("shared/dictionaries/katalogoa.json");
+    // Admite "applications" o "apps", con objetos { id, position } o solo ids
+    const list = catalog.applications || catalog.apps;
+    if (!Array.isArray(list)) throw new Error('katalogoa.json no tiene el array "applications" ni "apps"');
+    const apps = await Promise.all(list
+      .map(item => typeof item === "string" ? { id: item } : item)
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+      .map(async ({ id }) => {
+        try {
+          return { ...await readJson(`apps/${id}/${id}.json`), href: `apps/${id}/` };
+        } catch (error) {
+          console.warn(error);
+          return null;
+        }
+      }));
+    return apps.filter(Boolean);
+  }
 
   // Crea el elemento de una app
   function createApp(app) {
@@ -144,8 +150,7 @@ const APPS = [
     return li;
   }
 
-  APPS.forEach(app => grid.append(createApp(app)));
-  const items = [...grid.children];
+  let items = [];
 
   // Búsqueda por nombre
   function filter() {
@@ -173,6 +178,15 @@ const APPS = [
     if (e.key === "/" && document.activeElement !== input) { e.preventDefault(); input.focus(); }
   });
 
+  try {
+    (await loadApps()).forEach(app => grid.append(createApp(app)));
+    items = [...grid.children];
+    filter();   // por si ya se había escrito algo en el buscador
+  } catch (error) {
+    console.warn(error);
+    empty.textContent = "Ezin izan da aplikazioen zerrenda kargatu.";
+    empty.hidden = false;
+  }
 })();
 </script>
 </body>

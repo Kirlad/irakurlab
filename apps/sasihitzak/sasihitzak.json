@@ -1,8 +1,8 @@
 {
-    "id": "sasihitzak",
-    "name": "Sasi-Hitzak",
-    "description": "Hiztegiaren hitzak bilatu eta aurkitu.",
-    "purpose": "Sasi-Hitzak irakurketa-idazketa lantzen laguntzen du, esanahia (marrazkia), soinu-grafema harremana, ortografia-memoria eta laneko memoria batera aktibatzen dituelako, nahiz eta ez duen testuen ulermena, sintaxia edo eskuzko idazkera ordezkatzen; eraginkorrena da mailakatze argiarekin, laguntza progresiboekin (adibidez audioarekin edo silabekin) eta hitza esaldi batean erabiltzeko amaierarekin uztartzen denean, tantazko puzle soil edo dislexian gainkarga eragin dezakeen formatu bat bihurtu gabe.",
-    "icon": "🌀",
-    "color": "linear-gradient(145deg,#4fd1c5,#2a9d8f)"
+  "id": "sasihitzak",
+  "name": "Sasi-Hitzak",
+  "icon": "🌀",
+  "color": "linear-gradient(145deg,#4fd1c5,#2a9d8f)",
+  "description": "Hiztegiaren hitzak bilatu eta aurkitu.",
+  "edu": "Sasi-Hitzak irakurketa-idazketa lantzen laguntzen du, esanahia (marrazkia), soinu-grafema harremana, ortografia-memoria eta laneko memoria batera aktibatzen dituelako, nahiz eta ez duen testuen ulermena, sintaxia edo eskuzko idazkera ordezkatzen; eraginkorrena da mailakatze argiarekin, laguntza progresiboekin (adibidez audioarekin edo silabekin) eta hitza esaldi batean erabiltzeko amaierarekin uztartzen denean, tantazko puzle soil edo dislexian gainkarga eragin dezakeen formatu bat bihurtu gabe."
 }

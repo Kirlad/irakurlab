@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hitzak Osatu</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<script src="../../shared/frame.js" defer data-title="🧩 Hitzak Osatu" data-home="../../"></script>
+<script src="../../shared/euskera.js?v=20261230"></script>
+<script src="../../shared/catalog.js?v=20261229T1200"></script>
+<link rel="stylesheet" href="../../shared/comun.css?v=20261230">
+<script src="../../shared/comun.js?v=20261230"></script>
+<style>
+  .picture { width: min(330px, 75vw); aspect-ratio: 1; margin: 18px auto 14px; display: flex; align-items: center; justify-content: center; padding: 16px; background: #fff; border-radius: 28px; box-shadow: 0 8px 0 #e8a317, 0 14px 24px rgba(0,0,0,.22); }
+  .picture img { max-width: 100%; max-height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+  .letters { max-width: 100%; margin: 18px 0 22px; --s: 56px; }
+  .line { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .line + .line { margin-top: 26px; }
+  .cell { width: var(--s); height: calc(var(--s) * 1.2); border-radius: 14px; border: 3px dashed rgb(255, 255, 255); }
+  .letter, .solved { display: flex; align-items: center; justify-content: center; background: #fff; color: #1d2b53; font-weight: 700; box-shadow: 0 6px 0 #e8a317, 0 12px 20px rgba(0,0,0,.2); }
+  .letter { width: 100%; height: 100%; min-height: 0; margin: -3px; box-sizing: content-box; padding: 0; border: 3px solid transparent; border-radius: 14px; font-size: calc(var(--s) * .62); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
+  .letter.fixed:disabled { background: #ffe9a8; color: #1d2b53; opacity: 1; cursor: default; }
+  .letter.dragging { position: relative; z-index: 2; cursor: grabbing; }
+  .wrong .letter:not(.fixed) { border-color: #d93025; }
+  .solved { width: fit-content; max-width: 100%; min-height: 82px; margin: 0 auto; padding: 8px 24px; border-radius: 20px; border: 5px solid transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #ffe066, #7ee787 45%, #2ea043) border-box; box-shadow: 0 0 0 4px rgba(46,160,67,.28), 0 0 26px rgba(126,231,135,.8), 0 14px 26px rgba(0,0,0,.25); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #modal { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
+</style>
+</head>
+<body>
+<main class="app-content">
+  <div class="row">
+    <select id="count" disabled></select>
+    <button id="caseBtn" type="button" aria-label="Maiuskulak / minuskulak" title="Maiuskulak / minuskulak"></button>
+  </div>
+
+  <div class="picture" id="picture" aria-live="polite"></div>
+  <div class="letters" id="letters"></div>
+  <p class="sr" id="result" role="status"></p>
+  <p class="help" id="status" role="status" hidden></p>
+
+  <div class="row">
+    <button class="primary" id="generate" type="button" data-icon="✨" disabled>Irudi berria</button>
+  </div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="window">
+    <div class="window-head">
+      <h2 id="modalTitle">⚙️ Ezarpenak</h2>
+      <button id="close" type="button" aria-label="Itxi">✕</button>
+    </div>
+    <div class="window-body">
+      <section class="panel">
+        <h2>📚 Hiztegia</h2>
+        <label for="dictSelect" class="radio"><strong>Hiztegia</strong></label>
+        <select id="dictSelect" aria-label="Hiztegia"></select>
+        <p class="help" id="dictStatus" role="status" hidden></p>
+      </section>
+      <section class="panel">
+        <h2>📌 Letra finkoak</h2>
+        <select id="fixed" aria-label="Letra finkoak">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+        </select>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'hitzak-osatu';
+const NOT_FOUND = PICTURES_DIR + 'notfound-330.jpeg';
+const imageUrl = word => pictureUrl(word, 330);
+let DICTIONARIES = [];     // se rellena desde katalogoa.json
+
+const state = { count: 2, upper: true, dict: '', fixed: 1 };
+const save = loadState(KEY, state);
+
+let dict = null;
+let current = null;
+let solved = false;
+let drag = null;
+
+function pick() {
+  const list = (state.count === 'all' ? Object.values(dict).flat() : dict[state.count] || [])
+    .map(normalizeEntry).filter(entry => [...entry.word].length >= state.fixed + 2);   // quedan 2 huecos como mínimo;
+  const others = list.filter(entry => entry.word !== current?.word);
+  const pool = others.length ? others : list;
+  return pool[Math.floor(Math.random() * pool.length)] || null;
+}
+
+const format = str => state.upper ? str.toUpperCase() : str.toLowerCase();
+
+function renderControls() {
+  paintCase(state.upper);
+}
+
+function renderPicture() {
+  $('picture').replaceChildren();
+  const img = new Image();
+  img.alt = 'Asmatzeko irudia';
+  img.draggable = false;
+  img.onerror = () => { img.onerror = null; img.src = NOT_FOUND; };
+  img.src = imageUrl(current.word);
+  $('picture').append(img);
+}
+
+const el = (className, parent) => {
+  const node = document.createElement('div');
+  node.className = className;
+  parent?.append(node);
+  return node;
+};
+const bottomCells = () => [...$('letters').querySelectorAll('.bottom .cell')];
+
+function makeTile(letter, fixed) {
+  const tile = document.createElement('button');
+  tile.type = 'button';
+  tile.className = fixed ? 'letter fixed' : 'letter';
+  tile.dataset.letter = letter;
+  tile.textContent = format(letter);
+  if (fixed) { tile.disabled = true; return tile; }
+  tile.addEventListener('pointerdown', startDrag);
+  tile.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    tap(tile);
+  });
+  return tile;
+}
+
+// Tocar una letra: sube o baja al primer hueco libre
+function tap(tile) {
+  const down = tile.closest('.bottom');
+  put(tile, down ? tile.home : bottomCells().find(cell => !cell.firstChild));
+}
+
+// Coloca la ficha en una casilla; si está ocupada, se intercambian
+function put(tile, cell) {
+  if (solved || !cell) return;
+  const other = cell.firstChild;
+  if (other?.disabled) return;
+  const from = tile.parentNode;
+  if (other && other !== tile) (from.closest('.bottom') ? from : other.home).append(other);
+  cell.append(tile);
+  tile.focus({ preventScroll: true });
+  check();
+}
+
+function check() {
+  const letters = bottomCells().map(cell => cell.firstChild?.dataset.letter);
+  const full = letters.every(Boolean);
+  const right = full && letters.join('') === current.word;
+  $('letters').classList.toggle('wrong', full && !right);
+  $('result').textContent = right ? `Zuzena: ${current.word}` : full ? 'Saiatu berriro' : '';
+  if (!right) return;
+  solved = true;
+  const word = current;
+  setTimeout(() => { if (current === word) showSolved(); }, 350);
+}
+
+function showSolved() {
+  const card = el('solved');
+  card.textContent = format(current.word);
+  $('letters').replaceChildren(card);
+  card.style.fontSize = Math.min(48, ($('letters').clientWidth - 60) / [...current.word].length * 1.35) + 'px';
+}
+
+function startDrag(e) {
+  if (solved || drag || e.button !== 0) return;
+  e.preventDefault();
+  const tile = e.currentTarget;
+  tile.setPointerCapture(e.pointerId);
+  drag = { tile, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+}
+
+window.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.hypot(dx, dy) > 8) drag.moved = true;
+  if (!drag.moved) return;
+  drag.tile.classList.add('dragging');
+  drag.tile.style.transform = `translate(${dx}px, ${dy}px)`;
+});
+
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { tile, moved } = drag;
+  drag = null;
+  tile.classList.remove('dragging');
+  tile.style.transform = '';
+  if (e.type === 'pointercancel') return;
+  if (!moved) return tap(tile);
+  const cell = document.elementsFromPoint(e.clientX, e.clientY)
+    .find(node => node.matches('.cell') && node !== tile.parentNode);
+  // Soltada fuera de las casillas: la ficha se queda donde estaba
+  if (cell) put(tile, cell.closest('.bottom') ? cell : tile.home);
+}
+window.addEventListener('pointerup', endDrag);
+window.addEventListener('pointercancel', endDrag);
+
+// Tamaño de las casillas según el largo de la palabra
+function layout() {
+  if (!current) return;
+  const n = [...current.word].length;
+  const size = Math.floor(($('letters').clientWidth + 8) / n) - 8;
+  $('letters').style.setProperty('--s', Math.max(36, Math.min(64, size)) + 'px');
+}
+
+function renderLetters() {
+  const letters = [...current.word];
+  const fixed = new Set(shuffle(letters.map((_, i) => i)).slice(0, state.fixed));
+  const missing = letters.filter((_, i) => !fixed.has(i));
+  const mixed = [...missing];
+  if (new Set(missing).size > 1) {
+    do { shuffle(mixed); } while (mixed.join('') === missing.join(''));
+  }
+  $('letters').classList.remove('wrong');
+  $('letters').replaceChildren();
+  const top = el('line top', $('letters'));
+  for (const letter of mixed) {
+    const home = el('cell', top);
+    const tile = makeTile(letter);
+    tile.home = home;
+    home.append(tile);
+  }
+  const bottom = el('line bottom', $('letters'));
+  letters.forEach((letter, i) => {
+    const cell = el('cell', bottom);
+    if (fixed.has(i)) cell.append(makeTile(letter, true));
+  });
+  layout();
+}
+
+function generate() {
+  if (!dict) return;
+  const next = pick();
+  current = next;
+  solved = false;
+  drag = null;
+  $('result').textContent = '';
+  setStatus(next ? '' : 'Ez dago hitz egokirik aukera honekin.');
+  if (!next) {
+    $('picture').replaceChildren();
+    $('letters').replaceChildren();
+    return;
+  }
+  renderPicture();
+  renderLetters();
+}
+
+
+function fillCounts() {
+  const counts = Object.keys(dict).map(Number).filter(n => dict[n].length > 0).sort((a, b) => a - b);
+  if (state.count !== 'all' && !counts.includes(state.count)) state.count = counts.includes(2) ? 2 : counts[0];
+  $('count').replaceChildren(
+    new Option('Guztiak', 'all', false, state.count === 'all'),
+    ...counts.map(n => new Option(`${n} silaba`, n, false, n === state.count))
+  );
+}
+
+
+
+
+
+async function init() {
+  renderControls();
+  $('fixed').value = state.fixed;
+  DICTIONARIES = await loadSupportedDictionaries('hitzak-osatu');
+  if (!DICTIONARIES.length) return setStatus('Ezin izan da hiztegien katalogoa kargatu.');
+  if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0]?.id || '';
+  buildDictionaryList();
+  if (state.dict) useDictionary(state.dict);
+}
+
+$('count').onchange = () => {
+  state.count = $('count').value === 'all' ? 'all' : +$('count').value;
+  save();
+  generate();
+};
+$('caseBtn').onclick = () => {
+  toggleCase(state, save); renderControls();
+  if (!current) return;
+  if (solved) return showSolved();
+  for (const tile of $('letters').querySelectorAll('.letter')) tile.textContent = format(tile.dataset.letter);
+};
+$('generate').onclick = generate;
+$('fixed').onchange = () => {
+  state.fixed = +$('fixed').value;
+  save();
+  generate();
+};
+window.addEventListener('resize', () => { if (solved) showSolved(); else layout(); });
+
+init();
+</script>
+</body>
+</html>
