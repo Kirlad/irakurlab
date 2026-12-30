@@ -26,8 +26,8 @@ try:
 except ImportError:
     sys.exit("No encuentro dic_a_json.py: este script debe estar en la misma carpeta.")
 
-# Letras del euskara; se admiten expresiones de varias palabras separadas por un espacio
-PALABRA_VALIDA = re.compile(r"^[a-zñü]+( [a-zñü]+)*$")
+# Letras del euskara; se admiten palabras compuestas con guion y expresiones separadas por un espacio
+PALABRA_VALIDA = re.compile(r"^[a-zñü]+([ -][a-zñü]+)*$")
 
 
 def leer_lineas(ruta: Path) -> list[str]:
@@ -69,7 +69,8 @@ def main() -> None:
             continue
         vistas.add(palabra)
 
-        silabas = zenbatu_silabak(palabra)
+        # Cada parte de un compuesto se cuenta por separado: el guion corta la sílaba
+        silabas = sum(zenbatu_silabak(parte) for parte in palabra.split("-"))
         if silabas == 0:
             sin_vocal.append(palabra)
             continue
