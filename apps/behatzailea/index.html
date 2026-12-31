@@ -30,7 +30,7 @@
 
   /* Tabla (con filas virtuales: solo se dibujan las visibles) */
   .table { border-radius: 20px; border: 1px solid var(--glass-border); background: var(--glass); overflow: hidden; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-  .thead, .tr { display: grid; grid-template-columns: minmax(0, 1fr) 76px 84px; align-items: center; column-gap: 8px; padding: 0 14px; }
+  .thead, .tr { display: grid; grid-template-columns: minmax(0, 1fr) 76px 84px 84px; align-items: center; column-gap: 8px; padding: 0 14px; }
   .thead { height: 44px; font-size: .8rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: rgba(0,0,0,.14); }
   .table { scroll-margin-top: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 10px); }
   .tr { height: 64px; border-top: 1px solid var(--glass-border); }
@@ -60,10 +60,18 @@
   .viewer-box img { display: block; max-width: 100%; max-height: min(62vh, 480px); object-fit: contain; }
   .viewer-caption { text-align: center; font-weight: 600; padding: 12px 4px 4px; }
 
+  .c-def { text-align: center; }
+  .def { width: 44px; padding: 0; font-size: 1.3rem; }
+  #viewer { gap: 8px; padding-left: 8px; padding-right: 8px; }
+  #viewer .window { flex: 1 1 auto; min-width: 0; }
+  .arrow { flex: none; align-self: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #fff; color: #1d2b53; font-size: 1.6rem; line-height: 1; }
+  .viewer-text { padding: 24px 18px; min-height: 160px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.3rem; line-height: 1.5; background: #fff; color: #1d2b53; border-radius: 18px; }
+  .viewer-text.missing { opacity: .55; }
+
   @media (max-width: 480px) {
     .app-content { padding-left: 12px; padding-right: 12px; }
-    .thead, .tr { grid-template-columns: minmax(0, 1fr) 52px 64px; column-gap: 4px; padding: 0 10px; }
-    .thead { font-size: .64rem; letter-spacing: 0; }
+    .thead, .tr { grid-template-columns: minmax(0, 1fr) 46px 64px 60px; column-gap: 4px; padding: 0 8px; }
+    .thead { font-size: .58rem; letter-spacing: 0; }
     .thumb { width: 46px; height: 46px; }
     .c-name { font-size: 1rem; }
   }
@@ -104,6 +112,7 @@
     <div class="thead" role="row">
       <div role="columnheader">Izena</div>
       <div role="columnheader" style="text-align:center">Silabak</div>
+      <div role="columnheader" style="text-align:center">Definizioa</div>
       <div role="columnheader" style="text-align:center">Miniatura</div>
     </div>
     <div id="rows" role="rowgroup" aria-label="Hitzen zerrenda"></div>
@@ -130,16 +139,19 @@
 </div>
 
 <div class="overlay" id="viewer" role="dialog" aria-modal="true" aria-labelledby="viewerTitle" hidden>
+  <button class="arrow" id="prevWord" type="button" aria-label="Aurreko hitza">‹</button>
   <div class="window">
     <div class="window-head">
       <h2 id="viewerTitle"></h2>
       <button class="close" type="button" aria-label="Itxi" data-close="viewer">✕</button>
     </div>
     <div class="window-body">
-      <div class="viewer-box"><img id="viewerImg" alt=""></div>
+      <div class="viewer-box" id="viewerBox"><img id="viewerImg" alt=""></div>
+      <p class="viewer-text" id="viewerText"></p>
       <p class="viewer-caption" id="viewerCaption"></p>
     </div>
   </div>
+  <button class="arrow" id="nextWord" type="button" aria-label="Hurrengo hitza">›</button>
 </div>
 
 <script>
@@ -150,7 +162,7 @@ const ALL_PAGES_MAX = 15;  // hasta este número de páginas se muestran todos l
 const AUTO_CHECK_MAX = 3000; // hasta este tamaño las imágenes se comprueban automáticamente
 const CONCURRENCY = 12;    // peticiones simultáneas al comprobar imágenes
 
-// Diccionarios disponibles: los define shared/katalogoa.json
+// Diccionarios disponibles: los define shared/dictionaries/katalogoa.json
 let DICTIONARIES = [];     // se rellena desde katalogoa.json
 
 const state = { dict: '', sort: 'name', imageFilter: 'all' };
@@ -311,8 +323,17 @@ function makeRow(i) {
   const name = Object.assign(document.createElement('div'), { className: 'c-name', textContent: entry.word, title: entry.word });
   const n = Object.assign(document.createElement('div'), { className: 'c-n', textContent: entry.n });
   const thumb = Object.assign(document.createElement('div'), { className: 'c-thumb' });
-  for (const [cell, role] of [[name, 'rowheader'], [n, 'cell'], [thumb, 'cell']]) cell.setAttribute('role', role);
-  el.append(name, n, thumb);
+  const def = Object.assign(document.createElement('div'), { className: 'c-def' });
+  if (definitions[entry.word]) {
+    const button = Object.assign(document.createElement('button'), { type: 'button', className: 'def', textContent: '🗒️' });
+    button.setAttribute('aria-label', `${entry.word}: definizioa ikusi`);
+    button.onclick = () => openViewer(entry, button, 'definition');
+    def.append(button);
+  } else {
+    def.textContent = '—';
+  }
+  for (const [cell, role] of [[name, 'rowheader'], [n, 'cell'], [def, 'cell'], [thumb, 'cell']]) cell.setAttribute('role', role);
+  el.append(name, n, def, thumb);
 
   const row = { el, entry, thumb, shown: 'init', button: null };
   paintRow(row);
@@ -491,6 +512,18 @@ function buildEntries(data) {
 }
 
 
+let definitions = {};   // palabra → definición del diccionario elegido
+
+// special/q_<diccionario>.json (o q-); si no existe, no hay definiciones
+async function loadDefinitions(entry) {
+  for (const prefix of ['q_', 'q-']) {
+    try {
+      return await loadDictionary({ url: entry.url.replace(/([^/]+)$/, `special/${prefix}$1`) });
+    } catch (e) {}
+  }
+  return {};
+}
+
 async function useDictionary(id) {
   const entry = DICTIONARIES.find(d => d.id === id);
   $('dictionaryTitle').textContent = entry.name;
@@ -506,6 +539,8 @@ async function useDictionary(id) {
     id = state.dict;
   }
 
+  const found = data && Object.keys(data).length ? await loadDefinitions(DICTIONARIES.find(d => d.id === id) || entry) : {};
+  definitions = found;
   loadToken++;          // detiene la comprobación en curso del diccionario anterior
   checking = false;
   cancelCheck = false;
@@ -547,14 +582,51 @@ document.addEventListener('keydown', e => {
   for (const id of ['viewer', 'modal']) if (!$(id).hidden) { closeOverlay(id); break; }
 });
 
-// Visor de imagen (mini ventana emergente)
-function openViewer(entry, from) {
+// Visor de imagen o definición, con flechas para recorrer la lista
+let viewerIndex = 0;
+let viewerMode = 'image';   // 'image' | 'definition'
+
+function showWord() {
+  const entry = list[viewerIndex];
+  const image = viewerMode === 'image';
   $('viewerTitle').textContent = entry.word;
-  $('viewerImg').alt = entry.word;
-  $('viewerImg').src = VIEWER_PICTURES_DIR + encodeURIComponent(entry.word) + '-512.jpeg';
   $('viewerCaption').textContent = `${entry.n} silaba`;
+  $('viewerBox').hidden = !image;
+  $('viewerText').hidden = image;
+  if (image) {
+    const img = $('viewerImg');
+    const missing = ['notfound-512.jpeg', 'notfound-128.jpeg'];
+    img.alt = entry.word;
+    img.onerror = () => { if (missing.length) img.src = VIEWER_PICTURES_DIR + missing.shift(); };
+    img.src = VIEWER_PICTURES_DIR + encodeURIComponent(entry.word) + '-512.jpeg';
+  } else {
+    const text = definitions[entry.word];
+    $('viewerText').textContent = text || 'Hitz honek ez du definiziorik';
+    $('viewerText').classList.toggle('missing', !text);
+  }
+  $('prevWord').disabled = viewerIndex === 0;
+  $('nextWord').disabled = viewerIndex === list.length - 1;
+}
+
+function step(delta) {
+  viewerIndex = Math.min(list.length - 1, Math.max(0, viewerIndex + delta));
+  showWord();
+}
+
+function openViewer(entry, from, mode = 'image') {
+  viewerIndex = list.indexOf(entry);
+  viewerMode = mode;
+  showWord();
   openOverlay('viewer', from);
 }
+
+$('prevWord').onclick = () => step(-1);
+$('nextWord').onclick = () => step(1);
+document.addEventListener('keydown', e => {
+  if ($('viewer').hidden) return;
+  if (e.key === 'ArrowLeft') step(-1);
+  if (e.key === 'ArrowRight') step(1);
+});
 
 // La barra superior la crea frame.js (defer), así que la tuerca se añade después
 
