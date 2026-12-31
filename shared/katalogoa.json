@@ -16,7 +16,7 @@
       "file": "gorputza.json",
       "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
               "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
-              "behatzailea"]
+              "behatzailea", "definizioak"]
     },
     {
       "id": "hiria",
@@ -25,7 +25,7 @@
       "file": "hiria.json",
       "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
               "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
-              "behatzailea"]
+              "behatzailea", "definizioak"]
     }
   ],
   "apps": [

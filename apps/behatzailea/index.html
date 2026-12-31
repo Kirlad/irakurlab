@@ -95,12 +95,14 @@
       <button type="button" id="sortName" aria-pressed="true">Izena</button>
       <button type="button" id="sortSyl" aria-pressed="false">Silabak</button>
     </div>
-    <div class="seg" role="group" aria-label="Irudiaren iragazkia">
-      <label for="imageFilter">Irudiak:</label>
-      <select id="imageFilter" aria-label="Irudiaren iragazkia">
+    <div class="seg" role="group" aria-label="Iragazkia">
+      <label for="filter">Filtroa:</label>
+      <select id="filter">
         <option value="all">Hitz guztiak</option>
-        <option value="with">Irudia dutenak</option>
-        <option value="without">Irudirik gabekoak</option>
+        <option value="image">Irudia dutenak</option>
+        <option value="no-image">Irudirik gabekoak</option>
+        <option value="def">Definizioa dutenak</option>
+        <option value="no-def">Definiziorik gabekoak</option>
       </select>
     </div>
     <button type="button" id="checkBtn">🖼️ Egiaztatu irudiak</button>
@@ -165,10 +167,17 @@ const CONCURRENCY = 12;    // peticiones simultáneas al comprobar imágenes
 // Diccionarios disponibles: los define shared/dictionaries/katalogoa.json
 let DICTIONARIES = [];     // se rellena desde katalogoa.json
 
-const state = { dict: '', sort: 'name', imageFilter: 'all' };
+const state = { dict: '', sort: 'name', filter: 'all' };
 const save = loadState(KEY, state);
 if (state.sort !== 'name' && state.sort !== 'syllables') state.sort = 'name';
-if (!['all', 'with', 'without'].includes(state.imageFilter)) state.imageFilter = 'all';
+const FILTERS = {
+  all: () => true,
+  image: entry => images.get(entry.word) === true,
+  'no-image': entry => images.get(entry.word) === false,
+  def: entry => Boolean(definitions[entry.word]),
+  'no-def': entry => !definitions[entry.word],
+};
+if (!(state.filter in FILTERS)) state.filter = 'all';
 
 const collator = new Intl.Collator('es');   // 'es' coloca la ñ como letra propia después de la n
 const number = n => n.toLocaleString('eu');
@@ -238,7 +247,7 @@ function scheduleImageStats() {
   statsTimer = setTimeout(() => {
     statsTimer = null;
     renderImageStats();
-    if (state.imageFilter !== 'all') applyFilter();
+    if (state.filter.endsWith('image')) applyFilter();
   }, 120);
 }
 
@@ -475,12 +484,7 @@ function applySort() {
 }
 
 function applyFilter() {
-  let base = sorted[state.sort] || entries;
-  if (state.imageFilter === 'with') {
-    base = base.filter(entry => images.get(entry.word) === true);
-  } else if (state.imageFilter === 'without') {
-    base = base.filter(entry => images.get(entry.word) === false);
-  }
+  const base = (sorted[state.sort] || entries).filter(FILTERS[state.filter]);
   list = base;
   computeLetterPages();
   page = 0;
@@ -489,9 +493,9 @@ function applyFilter() {
 
 $('sortName').onclick = () => { state.sort = 'name'; save(); applySort(); };
 $('sortSyl').onclick = () => { state.sort = 'syllables'; save(); applySort(); };
-$('imageFilter').value = state.imageFilter;
-$('imageFilter').onchange = () => {
-  state.imageFilter = $('imageFilter').value;
+$('filter').value = state.filter;
+$('filter').onchange = () => {
+  state.filter = $('filter').value;
   save();
   applyFilter();
 };
