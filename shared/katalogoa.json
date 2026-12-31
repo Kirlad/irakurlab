@@ -34,6 +34,7 @@
   { "position": 9, "id": "taldeak" },
   { "position": 10, "id": "hizki-zopa" },
   { "position": 11, "id": "ezkutuko-hitza" },
-  { "position": 12, "id": "behatzailea" }
+  { "position": 12, "id": "behatzailea" },
+  { "position": 13, "id": "laguntza" }
 ]
 } 
