@@ -21,3 +21,4 @@ h2 { font-size: 1.05rem; margin-bottom: 12px; }
 .radio small { display: block; opacity: .85; margin-top: 2px; }
 .window .help { text-align: left; }
 [data-icon]::before { content: attr(data-icon) " "; }
+.window-body > .panel + .panel { margin-top: 12px; }

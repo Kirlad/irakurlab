@@ -5,21 +5,27 @@
       "name": "Animaliak",
       "description": "Animalien irudiak eta hitzak.",
       "file": "animaliak.json",
-      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
+              "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
+              "behatzailea", "definizioak"]
     },
     {
       "id": "gorputza",
       "name": "Gorputza",
       "description": "Gorputzaren irudiak eta hitzak.",
       "file": "gorputza.json",
-      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
+              "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
+              "behatzailea"]
     },
     {
       "id": "hiria",
       "name": "Hiria",
       "description": "Hiriko irudiak eta hitzak.",
       "file": "hiria.json",
-      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak", "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza", "behatzailea"]
+      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
+              "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
+              "behatzailea"]
     }
   ],
   "apps": [
@@ -29,12 +35,13 @@
   { "position": 4, "id": "irudiak" },
   { "position": 5, "id": "hitzak-osatu" },
   { "position": 6, "id": "anagramak" },
-  { "position": 7, "id": "bikoteak" },
-  { "position": 8, "id": "oroimena" },
-  { "position": 9, "id": "taldeak" },
-  { "position": 10, "id": "hizki-zopa" },
-  { "position": 11, "id": "ezkutuko-hitza" },
-  { "position": 12, "id": "behatzailea" },
-  { "position": 13, "id": "laguntza" }
+  { "position": 7, "id": "definizioak" },
+  { "position": 8, "id": "bikoteak" },
+  { "position": 9, "id": "oroimena" },
+  { "position": 10, "id": "taldeak" },
+  { "position": 11, "id": "hizki-zopa" },
+  { "position": 12, "id": "ezkutuko-hitza" },
+  { "position": 13, "id": "behatzailea" },
+  { "position": 14, "id": "laguntza" }
 ]
 } 

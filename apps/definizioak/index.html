@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Definizioak</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<script src="../../shared/frame.js" defer data-title="📖 Definizioak" data-home="../../"></script>
+<script src="../../shared/euskera.js?v=20261230"></script>
+<script src="../../shared/catalog.js?v=20261229T1200"></script>
+<link rel="stylesheet" href="../../shared/comun.css?v=20261231">
+<script src="../../shared/comun.js?v=20261230"></script>
+<script src="../../shared/silabas-juego.js?v=20261230"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika&family=Fredoka:wght@500&family=Lexend:wght@500&family=Merriweather&family=Patrick+Hand&display=swap">
+<style>
+  .app-content { max-width: 720px; }
+  .definition { margin: 16px 0 14px; }
+  .definition p { font-family: var(--def-font, 'Fredoka'), system-ui, sans-serif; font-weight: 500; font-size: var(--def-size, 24px); line-height: 1.45; text-align: center; text-wrap: balance; }
+  .definition.upper p { text-transform: uppercase; }
+  .words { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 2.5vw, 16px); margin: 18px 0 22px; }
+  .word-option { flex: 1 1 28%; max-width: 48%; min-width: 0; min-height: 82px; display: flex; align-items: center; justify-content: center; padding: 12px 8px; border: 0; border-radius: 20px; background: #fff; color: #1d2b53; box-shadow: 0 6px 0 #e8a317, 0 12px 20px rgba(0,0,0,.2); font-size: clamp(1.25rem, 5vw, 2.2rem); font-weight: 700; line-height: 1.2; transition: transform .3s ease, box-shadow .3s ease; }
+  .word-option:not(.correct):not(.wrong):not(.locked):hover { transform: translateY(-3px); }
+  .word-option.correct { background: linear-gradient(#fff, #fff) padding-box, linear-gradient(135deg, #ffe066, #7ee787 45%, #2ea043) border-box; border: 5px solid transparent; box-shadow: 0 0 0 4px rgba(46,160,67,.28), 0 0 26px rgba(126,231,135,.8), 0 14px 26px rgba(0,0,0,.25); }
+  .word-option.wrong { transform: scale(.94); filter: grayscale(1); opacity: .55; cursor: default; }
+  .word-option.locked { cursor: default; }
+  .syllable-dot { color: rgba(29,43,83,.45); padding: 0 .08em; }
+  #modal { position: fixed; inset: calc(var(--bar-h) + env(safe-area-inset-top, 0px)) 0 0; z-index: 5; display: flex; justify-content: center; padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px)); background: rgba(0,0,0,.45); }
+  @media (prefers-reduced-motion: reduce) { .word-option { transition: none; } .word-option:not(.correct):not(.wrong):not(.locked):hover { transform: none; } }
+  .font-size { display: flex; align-items: center; gap: 8px; margin-top: 12px; min-height: 64px; }
+  .font-size button { min-width: 44px; }
+  #sample { margin-left: auto; text-align: right; font-weight: 500; line-height: 1.2; }
+</style>
+</head>
+<body>
+<main class="app-content">
+  <div class="row">
+    <select id="count" disabled></select>
+    <button id="caseBtn" type="button" aria-label="Maiuskulak / minuskulak" title="Maiuskulak / minuskulak"></button>
+    <button id="boxBtn" type="button" aria-pressed="false" aria-label="Elkartuta / silabaka" title="Elkartuta / silabaka"></button>
+  </div>
+
+  <section class="panel definition" id="definition" aria-live="polite">
+    <h2>📖 Nor naiz?</h2>
+    <p id="text"></p>
+  </section>
+  <div class="words" id="words"></div>
+  <p class="help" id="status" role="status" hidden></p>
+
+  <div class="row">
+    <button class="primary" id="generate" type="button" data-icon="✨" disabled>Definizio berria</button>
+  </div>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+  <div class="window">
+    <div class="window-head">
+      <h2 id="modalTitle">⚙️ Ezarpenak</h2>
+      <button id="close" type="button" aria-label="Itxi">✕</button>
+    </div>
+    <div class="window-body">
+      <section class="panel">
+        <h2>📚 Hiztegia</h2>
+        <label for="dictSelect" class="radio"><strong>Hiztegia</strong></label>
+        <select id="dictSelect" aria-label="Hiztegia"></select>
+        <p class="help" id="dictStatus" role="status" hidden></p>
+      </section>
+      <section class="panel">
+        <h2>🔤 Definizioaren letra-mota</h2>
+        <select id="font" aria-label="Definizioaren letra-mota"></select>
+        <div class="font-size">
+          <button id="smaller" type="button" aria-label="Letra txikiagoa">−</button>
+          <button id="normal" type="button" aria-label="Jatorrizko tamaina" title="Jatorrizko tamaina">Aa</button>
+          <button id="bigger" type="button" aria-label="Letra handiagoa">+</button>
+          <output id="sample"></output>
+        </div>
+        <button id="reset" type="button">↺ Balio lehenetsiak</button>
+      </section>
+      <section class="panel">
+        <h2>🔢 Erantzun kopurua</h2>
+        <select id="answers" aria-label="Erantzun kopurua">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'definizioak';
+let DECOYS = 2;           // respuestas incorrectas (opciones - 1)
+const SIMILAR_POOL = 8;
+const MAX_CANDIDATES = 3000;
+let DICTIONARIES = [];     // se rellena desde katalogoa.json
+
+const state = { count: 2, upper: true, single: true, dict: '', answers: 3, font: 'Fredoka', size: 24 };
+const save = loadState(KEY, state);
+
+let dict = null;
+let current = null;
+let decoys = [];
+let answered = false;
+let options = [];
+// Para añadir una fuente: ponla aquí y en el enlace de Google Fonts de <head>
+const FONTS = ['Fredoka', 'Andika', 'Lexend', 'Patrick Hand', 'Merriweather'];
+const SIZE = { min: 16, max: 44, step: 2, normal: 24 };
+let definitions = {};     // palabra → definición (special/q_<diccionario>.json)
+let pool = [];            // palabras con definición
+
+
+
+
+
+
+
+function formatWord(entry) {
+  const format = str => state.upper ? str.toUpperCase() : str.toLowerCase();
+  if (state.single) return format(entry.word);
+
+  const parts = syllablesOf(entry);
+  return parts.map(format).join('·');
+}
+
+function appendWordText(button, entry) {
+  const format = str => state.upper ? str.toUpperCase() : str.toLowerCase();
+  button.replaceChildren();
+  if (state.single) {
+    button.textContent = format(entry.word);
+    return;
+  }
+  const parts = syllablesOf(entry);
+  parts.forEach((part, i) => {
+    if (i > 0) {
+      const dot = document.createElement('span');
+      dot.className = 'syllable-dot';
+      dot.textContent = '·';
+      button.append(dot);
+    }
+    button.append(document.createTextNode(format(part)));
+  });
+}
+
+
+function renderControls() {
+  paintCase(state.upper);
+  $('boxBtn').textContent = state.single ? '▢' : '·';
+  $('boxBtn').setAttribute('aria-pressed', String(!state.single));
+  $('boxBtn').title = state.single ? 'Hitz osoa' : 'Silabaka';
+  $('boxBtn').setAttribute('aria-label', $('boxBtn').title);
+}
+
+// Aplica fuente y tamaño a la definición y a la muestra de Ezarpenak
+function renderFont() {
+  const family = `'${state.font}', system-ui, sans-serif`;
+  $('definition').style.setProperty('--def-font', `'${state.font}'`);
+  $('definition').style.setProperty('--def-size', state.size + 'px');
+  Object.assign($('sample').style, { fontFamily: family, fontSize: state.size + 'px' });
+  $('sample').textContent = `${state.font} ${state.size}`;
+  $('smaller').disabled = state.size <= SIZE.min;
+  $('bigger').disabled = state.size >= SIZE.max;
+}
+
+function setSize(size) {
+  state.size = Math.min(SIZE.max, Math.max(SIZE.min, size));
+  save();
+  renderFont();
+}
+
+function renderDefinition() {
+  $('definition').classList.toggle('upper', state.upper);
+  $('text').textContent = current ? definitions[current.word] : '';
+}
+
+function choose(button, correct) {
+  if (answered || button.classList.contains('wrong')) return;
+  if (correct) {
+    answered = true;
+    button.classList.add('correct');
+    button.setAttribute('aria-label', button.getAttribute('aria-label') + ' – zuzena');
+    document.querySelectorAll('.word-option').forEach(option => {
+      if (option !== button) option.classList.add('locked');
+    });
+  } else {
+    button.classList.add('wrong');
+    button.setAttribute('aria-label', button.getAttribute('aria-label') + ' – okerra');
+    button.setAttribute('aria-disabled', 'true');
+  }
+}
+
+function renderOptions() {
+  $('words').replaceChildren();
+  if (!current || !options.length) return;
+  const buttons = options.map((option, i) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'word-option';
+    button.setAttribute('aria-label', `Aukera ${i + 1}: ${formatWord(option)}`);
+    appendWordText(button, option);
+    button.onclick = () => choose(button, option.correct);
+    return button;
+  });
+  $('words').replaceChildren(...buttons);
+  buttons.forEach(fit);
+}
+
+// Primero la palabra con definición; el resto sale del diccionario normal
+function generate() {
+  if (!dict) return;
+  DECOYS = state.answers - 1;
+  const list = state.count === 'all' ? pool : pool.filter(entry => entry.n === state.count);
+  const others = list.length > 1 ? list.filter(entry => entry.word !== current?.word) : list;
+  current = others[Math.floor(Math.random() * others.length)];
+  if (!current) return;
+  answered = false;
+  decoys = pickSimilar(current);
+  options = shuffle([{ ...current, correct: true }, ...decoys.map(entry => ({ ...entry, correct: false }))]);
+  renderDefinition();
+  renderOptions();
+}
+
+function fillCounts() {
+  const counts = [...new Set(pool.map(entry => entry.n))].sort((a, b) => a - b);
+  if (!counts.includes(state.count)) state.count = 'all';
+  $('count').replaceChildren(
+    new Option('Guztiak', 'all', false, state.count === 'all'),
+    ...counts.map(n => new Option(`${n} silaba`, n, false, n === state.count))
+  );
+}
+
+async function useDictionary(id) {
+  const entry = DICTIONARIES.find(d => d.id === id);
+  setStatus('');
+  $('generate').disabled = $('count').disabled = true;
+  try {
+    const words = await loadDictionary(entry);
+    const url = entry.url.replace(/([^/]+)$/, 'special/q_$1');
+    const questions = await loadDictionary({ url });
+    const known = new Map();
+    for (const [n, list] of Object.entries(words)) {
+      for (const raw of list) known.set(normalizeEntry(raw).word, { ...normalizeEntry(raw), n: +n });
+    }
+    // Solo valen las definiciones cuya palabra está en el diccionario
+    pool = Object.keys(questions).filter(word => known.has(word)).map(word => known.get(word));
+    if (!pool.length) throw new Error('sin definiciones');
+    dict = words;
+    definitions = questions;
+    current = null;
+    state.dict = id;
+    save();
+  } catch (e) {
+    setStatus('Ezin izan dira hiztegi honen definizioak kargatu.');
+    markDictionary(state.dict);
+    if (!dict) return;
+  }
+  fillCounts();
+  $('generate').disabled = $('count').disabled = false;
+  generate();
+}
+
+async function init() {
+  renderControls();
+  $('answers').value = state.answers;
+  if (!FONTS.includes(state.font)) state.font = FONTS[0];
+  $('font').replaceChildren(...FONTS.map(name => new Option(name, name, false, name === state.font)));
+  state.size = Math.min(SIZE.max, Math.max(SIZE.min, +state.size || SIZE.normal));
+  renderFont();
+  DICTIONARIES = await loadSupportedDictionaries('definizioak');
+  if (!DICTIONARIES.length) return setStatus('Ezin izan da hiztegien katalogoa kargatu.');
+  if (!DICTIONARIES.some(d => d.id === state.dict)) state.dict = DICTIONARIES[0]?.id || '';
+  buildDictionaryList();
+  if (state.dict) useDictionary(state.dict);
+}
+
+$('count').onchange = () => {
+  state.count = $('count').value === 'all' ? 'all' : +$('count').value;
+  save();
+  generate();
+};
+$('caseBtn').onclick = () => { toggleCase(state, save); renderControls(); renderDefinition(); renderOptions(); };
+$('boxBtn').onclick = () => { state.single = !state.single; save(); renderControls(); renderOptions(); };
+$('generate').onclick = generate;
+$('font').onchange = () => { state.font = $('font').value; save(); renderFont(); };
+// Restaura solo la fuente y el tamaño de la definición
+$('reset').onclick = () => {
+  state.font = $('font').value = FONTS[0];
+  setSize(SIZE.normal);
+};
+$('smaller').onclick = () => setSize(state.size - SIZE.step);
+$('bigger').onclick = () => setSize(state.size + SIZE.step);
+$('normal').onclick = () => setSize(SIZE.normal);
+$('answers').onchange = () => { state.answers = +$('answers').value; save(); generate(); };
+window.addEventListener('resize', () => { document.querySelectorAll('.word-option').forEach(fit); });
+
+init();
+</script>
+</body>
+</html>
