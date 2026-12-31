@@ -31,3 +31,23 @@
     setTimeout(tick, (60 - now.getSeconds()) * 1000 - now.getMilliseconds());
   })();
 })();
+
+/* Estilo general de la web (se elige en Ezarpen Orokorrak). Los colores están en temas.css */
+(() => {
+  const KEY = "irakurlab-estiloa";
+  const link = Object.assign(document.createElement("link"), { rel: "stylesheet", href: new URL("temas.css", document.currentScript.src) });
+  document.head.append(link);
+  const saved = () => { try { return localStorage.getItem(KEY) || "labo"; } catch (e) { return "labo"; } };
+  const apply = () => {
+    const theme = saved();
+    if (theme === "labo") delete document.documentElement.dataset.theme;   // estilo original
+    else document.documentElement.dataset.theme = theme;
+  };
+  window.Estiloa = {
+    get: saved,
+    set(theme) { try { localStorage.setItem(KEY, theme); } catch (e) {} apply(); },
+  };
+  window.addEventListener("pageshow", apply);   // al volver con «atrás»
+  window.addEventListener("storage", apply);    // cambio hecho en otra pestaña
+  apply();
+})();

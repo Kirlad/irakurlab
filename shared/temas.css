@@ -1,0 +1,31 @@
+/* Estilos generales. "Labo" (el original) es frame.css tal cual, sin data-theme.
+   Para añadir uno: copia un bloque y añádelo a la lista de Ezarpen Orokorrak. */
+:root[data-theme="uda"] {
+  color-scheme: light;
+  --wall-1: #ffd98e; --wall-2: #ffb07a; --wall-3: #f28a6d; --text: #3b1807;
+  --glass: rgba(255,247,235,.55); --glass-border: rgba(255,255,255,.75);
+  --card-bg: #fff8ee; --card-text: #5a220b; --accent: #d9480f;
+}
+:root[data-theme="goiza"] {
+  color-scheme: light;
+  --wall-1: #eef1ec; --wall-2: #e3e7ee; --wall-3: #f1ebe6; --text: #2b3033;
+  --glass: rgba(255,255,255,.65); --glass-border: rgba(43,48,51,.14);
+  --card-bg: #fff; --card-text: #2b3033; --accent: #a9bdb4;
+}
+:root[data-theme="kontraste"] {
+  color-scheme: dark;
+  --wall-1: #000; --wall-2: #000; --wall-3: #000; --text: #fff;
+  --glass: #000; --glass-border: #fff;
+  --card-bg: #000; --card-text: #fff; --accent: #ffe600;
+  --font: Verdana, "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+
+/* Tarjetas, fichas y botón principal. :where() deja que los estados (acierto, fallo) sigan mandando */
+[data-theme] :where(.primary, .letter, .solved, .word-option, .word-card, .card-word, .tile, .card, .spot.primary) {
+  background: var(--card-bg); color: var(--card-text); box-shadow: 0 4px 0 var(--accent);
+}
+
+/* Contraste alto: letra gruesa, bordes claros y sin transparencias */
+[data-theme="kontraste"] body { font-weight: 700; letter-spacing: .02em; }
+[data-theme="kontraste"] :where(button, select, input, textarea, .primary, .letter, .solved, .word-option, .word-card, .tile) { border: 2px solid #fff; font-weight: 700; }
+[data-theme="kontraste"] :where(button, select, input, textarea) { background-color: #000; color: #fff; }

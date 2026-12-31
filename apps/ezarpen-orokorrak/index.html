@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ezarpen Orokorrak</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<script src="../../shared/frame.js" defer data-title="⚙️ Ezarpen Orokorrak" data-home="../../"></script>
+<link rel="stylesheet" href="../../shared/comun.css?v=20261231">
+<style>
+  .app-content { max-width: 720px; }
+  .app-content > .panel { margin-bottom: 12px; }
+  h2 { font-size: 1.1rem; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+<main class="app-content">
+  <section class="panel">
+    <h2>🎨 Webaren estiloa</h2>
+    <select id="theme" aria-label="Webaren estiloa">
+      <option value="labo">Labo</option>
+      <option value="uda">Uda</option>
+      <option value="goiza">Goiza</option>
+      <option value="kontraste">Kontraste</option>
+    </select>
+  </section>
+  <section class="panel">
+    <div id="adibidea"></div>
+  </section>
+</main>
+<script src="../../shared/adibidea.js?v=20261231"></script>
+<script>
+// frame.js (defer) ya está cargado cuando salta DOMContentLoaded
+document.addEventListener('DOMContentLoaded', () => {
+  const select = document.getElementById('theme');
+  select.value = Estiloa.get();
+  select.onchange = () => Estiloa.set(select.value);
+});
+</script>
+</body>
+</html>
