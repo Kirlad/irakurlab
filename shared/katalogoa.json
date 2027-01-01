@@ -42,7 +42,8 @@
   { "position": 11, "id": "hizki-zopa" },
   { "position": 12, "id": "ezkutuko-hitza" },
   { "position": 13, "id": "behatzailea" },
-  { "position": 14, "id": "laguntza" },
-  { "position": 15, "id": "ezarpen-orokorrak" }
+  { "position": 14, "id": "estatistikak" },
+  { "position": 15, "id": "laguntza" },
+  { "position": 16, "id": "ezarpen-orokorrak" }
 ]
 } 
