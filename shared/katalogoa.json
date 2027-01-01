@@ -5,7 +5,7 @@
       "name": "Animaliak",
       "description": "Animalien irudiak eta hitzak.",
       "file": "animaliak.json",
-      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
+      "apps": ["hitzak", "hitzak+", "irudiak", "hitzak-osatu", "anagramak",
               "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
               "behatzailea", "definizioak"]
     },
@@ -14,7 +14,7 @@
       "name": "Gorputza",
       "description": "Gorputzaren irudiak eta hitzak.",
       "file": "gorputza.json",
-      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
+      "apps": ["hitzak", "hitzak+", "irudiak", "hitzak-osatu", "anagramak",
               "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
               "behatzailea", "definizioak"]
     },
@@ -23,9 +23,18 @@
       "name": "Hiria",
       "description": "Hiriko irudiak eta hitzak.",
       "file": "hiria.json",
-      "apps": ["hitzak", "hitzak+", "irudiak","hitzak-osatu", "anagramak",
+      "apps": ["hitzak", "hitzak+", "irudiak", "hitzak-osatu", "anagramak",
               "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
               "behatzailea", "definizioak"]
+    },
+    {
+      "id": "lanbideak",
+      "name": "Lanbideak",
+      "description": "Lanbideen irudiak eta hitzak.",
+      "file": "lanbideak.json",
+      "apps": ["hitzak", "hitzak+", "irudiak", "hitzak-osatu", "anagramak",
+              "taldeak", "bikoteak", "oroimena", "hizki-zopa", "ezkutuko-hitza",
+              "behatzailea"]
     }
   ],
   "apps": [
