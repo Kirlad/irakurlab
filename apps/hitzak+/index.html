@@ -197,6 +197,7 @@ function choose(box, correct) {
   if (correct) {
     answered = true;
     box.classList.add('correct');
+    (window.ak ||= []).push(['hit', 1, state.dict]);
     box.setAttribute('aria-label', box.getAttribute('aria-label') + ' – zuzena');
     document.querySelectorAll('.pic').forEach(b => { if (b !== box) b.classList.add('locked'); });
   } else {
@@ -211,6 +212,7 @@ function generate() {
   const next = pick();
   if (!next) return;
   current = next;
+  (window.ak ||= []).push(['read', 1, state.dict]);
   decoys = pickSimilar(current);
   renderWord();
   renderPictures();

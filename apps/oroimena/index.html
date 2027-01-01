@@ -202,6 +202,7 @@ function chooseCard(card, entry) {
       first.card.disabled = true;
       second.card.disabled = true;
       matchedPairs++;
+      (window.ak ||= []).push(['hit', 1, state.dict]);
       timer.classList.remove('running');
       timer.style.transform = 'scaleX(0)';
       selected = [];
@@ -236,6 +237,7 @@ function startGame() {
   }
   setStatus('');
   matchedPairs = 0;
+  (window.ak ||= []).push(['read', getPairCount(), state.dict]);
   selected = [];
   locked = false;
   deck = shuffle([

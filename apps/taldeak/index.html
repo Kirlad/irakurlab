@@ -171,6 +171,8 @@ async function newGame() {
     card.type = 'button';
     card.className = 'word';
     card.dataset.side = entry.side;
+    card.dataset.dict = pair[entry.side].id;
+    (window.ak ||= []).push(['read', 1, card.dataset.dict]);
     card.dataset.word = entry.word;
     card.textContent = format(entry.word);
     card.onpointerdown = startDrag;
@@ -221,6 +223,7 @@ function check() {
     return;
   }
   done = true;
+  cards.forEach(card => (window.ak ||= []).push(['hit', 1, card.dataset.dict]));
   cards.forEach(card => { card.classList.add('correct'); card.disabled = true; });
   const mine = round;
   setTimeout(() => { if (mine === round) showWin(); }, 700);

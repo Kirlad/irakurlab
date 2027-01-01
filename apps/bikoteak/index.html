@@ -176,6 +176,7 @@ async function newGame() {
   selected = null; done = false;
   $('pool').style.minHeight = '';
   setStatus('');
+  (window.ak ||= []).push(['read', chosen.length, state.dict]);
   $('pairs').replaceChildren(...chosen.map(word => {
     const row = Object.assign(document.createElement('div'), { className: 'pair' });
     const slot = newSlot();
@@ -242,6 +243,7 @@ function check() {
     return;
   }
   done = true;
+  (window.ak ||= []).push(['hit', cards.length, state.dict]);
   cards.forEach(card => { card.classList.add('correct'); card.disabled = true; });
   const mine = round;
   setTimeout(() => { if (mine === round) showWin(); }, 700);

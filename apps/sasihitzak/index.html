@@ -195,6 +195,7 @@ function generate() {
     ? Math.floor(Math.random() * 6) + 1
     : state.count;
   word = Array.from({ length: count }, pick);
+  (window.ak ||= []).push(['read', 1, 'silabak']);
   renderWord();
 }
 

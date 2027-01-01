@@ -280,6 +280,8 @@ function checkSelection() {
   const match = placements.find(p => p.word === text && !foundWords.has(p.word));
   if (!match) return;
   foundWords.add(match.word);
+  (window.ak ||= []).push(['read', 1, state.dict]);
+  (window.ak ||= []).push(['hit', 1, state.dict]);
   line.forEach(({ index }) => $(`cell-${index}`).classList.add('found'));
   clearSelection();
   markFoundWord(match.word);

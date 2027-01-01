@@ -191,6 +191,7 @@ function chooseCard(button, infiltrator) {
     button.disabled = true;
     button.classList.add('locked');
     foundInfiltrators++;
+    (window.ak ||= []).push(['hit', 1, window.akDict]);
     if (foundInfiltrators === state.infiltratorCount) {
       answered = true;
       document.querySelectorAll('.word-card').forEach(card => {
@@ -267,6 +268,8 @@ function generate() {
     return button;
   });
   $('cards').replaceChildren(...cards);
+  window.akDict = mainDictionary.id;
+  (window.ak ||= []).push(['read', cards.length, window.akDict]);
   cards.forEach(fit);
 }
 

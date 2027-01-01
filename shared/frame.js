@@ -51,3 +51,6 @@
   window.addEventListener("storage", apply);    // cambio hecho en otra pestaña
   apply();
 })();
+
+/* Estadísticas de uso: ver analitika.js */
+document.head.append(Object.assign(document.createElement("script"), { src: new URL("analitika.js", document.currentScript.src) }));

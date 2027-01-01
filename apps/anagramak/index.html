@@ -158,6 +158,7 @@ function showSolved() {
 function check() {
   if (solved || spelled() !== current.word) return;
   solved = true;
+  (window.ak ||= []).push(['hit', 1, state.dict]);
   $('letters').classList.add('done');
   $('result').textContent = `Zuzena: ${current.word}`;
   // Primero se juntan las letras y después pasan a ser una sola tarjeta
@@ -237,6 +238,7 @@ function generate() {
   const next = pick();
   if (!next) return;
   current = next;
+  (window.ak ||= []).push(['read', 1, state.dict]);
   solved = false;
   drag = null;
   $('result').textContent = '';

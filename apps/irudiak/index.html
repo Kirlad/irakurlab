@@ -136,6 +136,7 @@ function choose(button, correct) {
   if (correct) {
     answered = true;
     button.classList.add('correct');
+    (window.ak ||= []).push(['hit', 1, state.dict]);
     button.setAttribute('aria-label', button.getAttribute('aria-label') + ' – zuzena');
     document.querySelectorAll('.word-option').forEach(option => {
       if (option !== button) option.classList.add('locked');
@@ -169,6 +170,7 @@ function generate() {
   if (!next) return;
   answered = false;
   current = next;
+  (window.ak ||= []).push(['read', 1, state.dict]);
   decoys = pickSimilar(current);
   options = shuffle([{ ...current, correct: true }, ...decoys.map(entry => ({ ...entry, correct: false }))]);
   renderPicture();

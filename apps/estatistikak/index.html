@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="eu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Estatistikak</title>
+<link rel="stylesheet" href="../../shared/frame.css">
+<script src="../../shared/frame.js" defer data-title="📊 Estatistikak" data-home="../../"></script>
+<link rel="stylesheet" href="../../shared/comun.css?v=20261231">
+<style>
+  .app-content { max-width: 720px; }
+  .panel { margin-bottom: 12px; overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  th, td { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--glass-border); }
+  th:first-child, td:first-child { text-align: left; }
+</style>
+</head>
+<body>
+<script src="../../shared/analitika.js"></script>
+<main class="app-content">
+  <p><select id="days"><option value="7">7 egun</option><option value="30" selected>30 egun</option><option value="365">Urtebete</option></select></p>
+  <div id="out">Kargatzen…</div>
+</main>
+<script>
+// La dirección se configura solo en shared/analitika.js
+const ENDPOINT = window.AK_ENDPOINT;
+const minutes = s => (s / 60).toFixed(1) + ' min';
+function table(title, rows) {
+  const section = Object.assign(document.createElement('section'), { className: 'panel' });
+  section.append(Object.assign(document.createElement('h2'), { textContent: title }));
+  const t = section.appendChild(document.createElement('table'));
+  const line = (cells, tag) => {
+    const tr = t.insertRow();
+    for (const value of cells) tr.append(Object.assign(document.createElement(tag), { textContent: value }));
+  };
+  line(['', 'Irakurrita', 'Asmatuta', 'Saioak', 'Batez bestekoa'], 'th');
+  for (const r of rows) line([r.name, r.words ?? 0, r.hits ?? 0, r.sessions, minutes(r.sessions ? r.seconds / r.sessions : 0)], 'td');
+  return section;
+}
+async function load() {
+  const out = document.getElementById('out');
+  if (!ENDPOINT) return out.textContent = 'Estatistikak ez daude konfiguratuta.';
+  try {
+    const data = await (await fetch(`${ENDPOINT}/stats?days=${document.getElementById('days').value}`)).json();
+    out.replaceChildren(
+      table('Guztira', [{ ...data.total, name: `${data.total.visitors} erabiltzaile` }]),
+      table('Jokoka', data.apps), table('Hiztegika', data.dicts), table('Egunka', data.daily));
+  } catch (e) {
+    out.textContent = 'Ezin izan dira estatistikak kargatu.';
+  }
+}
+document.getElementById('days').onchange = load;
+load();
+</script>
+</body>
+</html>

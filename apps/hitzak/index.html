@@ -228,6 +228,7 @@ function renderImageCard() {
 function generate() {
   if (!dict) return;
   entry = pick();
+  (window.ak ||= []).push(['read', 1, state.dict]);
   cardRevealed = state.cardInitial === 'visible';
   renderWord();
   renderImageCard();
