@@ -2,7 +2,7 @@
    Cada juego apunta en window.ak: ['read' | 'hit', cantidad, diccionario].
    Para desactivarlas: deja ENDPOINT vacío. */
 (() => {
-  const ENDPOINT = '';   // p. ej. 'https://irakurlab-stats.xabier-kirlad.workers.dev'
+  const ENDPOINT = 'https://irakurlab-stats.xabier-kirlad.workers.dev';   // p. ej. 'https://irakurlab-stats.xabier-kirlad.workers.dev'
   const app = location.pathname.match(/\/apps\/([^/]+)\//)?.[1] ?? 'ataria';
   // Herramientas que no son juegos: no cuentan
   window.AK_ENDPOINT = ENDPOINT;   // lo lee la app Estatistikak
